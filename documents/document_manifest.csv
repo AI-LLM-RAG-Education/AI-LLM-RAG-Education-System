@@ -1,0 +1,19 @@
+document_id,filename,course,document_type,source_path,file_type
+D001,"Big Data analytics  Notes.pdf",BDA,Notes,"documents/notes/Big Data analytics  Notes.pdf",PDF
+D002,"JAVA NOTES.pdf",Java,Notes,"documents/notes/JAVA NOTES.pdf",PDF
+D003,"Unit 1 IoT.pdf",IoT,Notes,"documents/notes/Unit 1 IoT.pdf",PDF
+D004,"Unit 3 IoT.pdf",IoT,Notes,"documents/notes/Unit 3 IoT.pdf",PDF
+D005,"Unit_4_IoT.pdf",IoT,Notes,"documents/notes/Unit_4_IoT.pdf",PDF
+D006,"IV_B.TECH_I___II_SEMESTERS_ACADEMIC_CALENDER_2026-27.pdf",General,Academic Calendar,"documents/regulations/IV_B.TECH_I___II_SEMESTERS_ACADEMIC_CALENDER_2026-27.pdf",PDF
+D007,"UCEK - B.Tech. - R23 - Acedemic Regulations.pdf",General,Regulations,"documents/regulations/UCEK - B.Tech. - R23 - Acedemic Regulations.pdf",PDF
+D008,"VVITU_Student Code of Conduct Detailed..pdf",General,Code of Conduct,"documents/regulations/VVITU_Student Code of Conduct Detailed..pdf",PDF
+D009,"B.Tech CSE II, III, IV Year Course Structure & Syllabus.pdf",CSE,Syllabus,"documents/syllabus/B.Tech CSE II, III, IV Year Course Structure & Syllabus.pdf",PDF
+D010,"BDA Syllabus.pdf",BDA,Syllabus,"documents/syllabus/BDA Syllabus.pdf",PDF
+D011,"Human Resources & Project Management Syllabus.docx",General,Syllabus,"documents/syllabus/Human Resources & Project Management Syllabus.docx",DOCX
+D012,"R23 3rd & 4th Yr  B.Tech CSE(AI & ML).pdf",AIML,Syllabus,"documents/syllabus/R23 3rd & 4th Yr  B.Tech CSE(AI & ML).pdf",PDF
+D013,"Chroma - open-source search infrastructure for AI.html",Project,Technical Documentation,"documents/html/Chroma - open-source search infrastructure for AI.html",HTML
+D014,"FastAPI - FastAPI.html",Project,Technical Documentation,"documents/html/FastAPI - FastAPI.html",HTML
+D015,"Home - Docs by LangChain.html",Project,Technical Documentation,"documents/html/Home - Docs by LangChain.html",HTML
+D016,"VVIT University.html",General,University Information,"documents/html/VVIT University.html",HTML
+D017,"Agentic_AI_Presentation.pptx",AI,Presentation,"documents/presentations/Agentic_AI_Presentation.pptx",PPTX
+D018,"DSA_Presentation.pptx",DSA,Presentation,"documents/presentations/DSA_Presentation.pptx",PPTX
