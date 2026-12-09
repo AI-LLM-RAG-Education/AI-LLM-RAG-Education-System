@@ -76,7 +76,7 @@ The test suite covers:
 - Unsupported formats.
 - Empty HTML documents.
 
-**Test result: 13 passed, 0 failed.**
+**Test result: 26 passed, 0 failed.**
 
 Run the tests from the project root using:
 
@@ -97,7 +97,7 @@ The pipeline integration module can import and call `parse_html()` for HTML docu
 
 ## 10. Conclusion
 
-The Unstructured HTML parser has been implemented and tested successfully. It extracted 452 structured elements from the existing project HTML documents, and all 13 automated test cases passed.
+The Unstructured HTML parser has been implemented and tested successfully. The initial implementation extracted 452 structured elements from the existing project HTML documents. The combined implementation passed all 26 automated test cases.
 
 **Implemented by:** Sk. Baji Vali
 
@@ -119,4 +119,4 @@ The Unstructured HTML parser has been implemented and tested successfully. It ex
   - Thead and tbody structures
 
 The automated test suite has been extended from
-13 to 21 test cases.
+13 to 26 test cases, including additional nested HTML and partitioning tests.
