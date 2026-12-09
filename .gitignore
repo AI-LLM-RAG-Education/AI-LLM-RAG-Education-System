@@ -28,7 +28,14 @@ Thumbs.db
 # Python testing/cache
 .pytest_cache/
 .mypy_cache/
+feature/data-yasaswini
+
+# Virtual environment
+.venv/
+venv/
+
 # Generated synthetic DB
 data/generated/
 app_backup/
 preds.csv
+main
