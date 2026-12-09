@@ -148,3 +148,177 @@ def test_empty_html(tmp_path):
     file.write_text("<html><body></body></html>")
 
     assert parse_html(file)["elements"] == []
+
+
+
+def test_title_and_heading_hierarchy(tmp_path):
+    file = tmp_path / "hierarchy.html"
+
+    file.write_text("""
+    <html>
+        <head><title>Course Information</title></head>
+        <body>
+            <h1>Computer Science</h1>
+            <h2>Programming</h2>
+            <h3>Python</h3>
+        </body>
+    </html>
+    """, encoding="utf-8")
+
+    result = parse_html(file)
+
+    assert result["document_title"] == "Course Information"
+
+    headings = [
+        e for e in result["elements"]
+        if e["type"] == "Heading"
+    ]
+
+    assert [e["text"] for e in headings] == [
+        "Computer Science", "Programming", "Python"
+    ]
+
+    assert [e["docling_level"] for e in headings] == [0, 1, 2]
+
+
+def test_malformed_html(tmp_path):
+    file = tmp_path / "malformed.html"
+
+    file.write_text("""
+    <html>
+    <body>
+        <h1>Course Information</h1>
+        <p>Python is a programming language.
+    """, encoding="utf-8")
+
+    result = parse_html(file)
+
+    assert len(result["elements"]) > 0
+    assert any(
+        "Python" in e.get("text", "")
+        for e in result["elements"]
+    )
+
+
+def test_unstructured_parsing_error(tmp_path, monkeypatch):
+    file = tmp_path / "error.html"
+    file.write_text("<html><body><h1>Python</h1></body></html>")
+
+    def mock_error(*args, **kwargs):
+        raise ValueError("Simulated parsing error")
+
+    monkeypatch.setattr(
+        "app.ingestion.html_parser.partition_html",
+        mock_error
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="Unstructured HTML parsing failed"
+    ):
+        parse_html(file)
+
+
+def test_table_without_headers(tmp_path):
+    file = tmp_path / "no_headers.html"
+
+    file.write_text("""
+    <table>
+        <tr><td>Python</td><td>3</td></tr>
+        <tr><td>Java</td><td>4</td></tr>
+    </table>
+    """, encoding="utf-8")
+
+    result = parse_html(file)
+    tables = [e for e in result["elements"]
+              if e["type"] == "Table"]
+
+    assert len(tables) == 1
+    assert tables[0]["columns"] == ["Column_1", "Column_2"]
+    assert tables[0]["rows"] == [["Python", "3"], ["Java", "4"]]
+
+
+def test_table_multiple_rows(tmp_path):
+    file = tmp_path / "multiple_rows.html"
+
+    file.write_text("""
+    <table>
+        <tr><th>Subject</th><th>Credits</th></tr>
+        <tr><td>Python</td><td>3</td></tr>
+        <tr><td>Java</td><td>4</td></tr>
+        <tr><td>DBMS</td><td>5</td></tr>
+    </table>
+    """, encoding="utf-8")
+
+    result = parse_html(file)
+    tables = [e for e in result["elements"]
+              if e["type"] == "Table"]
+
+    assert tables[0]["columns"] == ["Subject", "Credits"]
+    assert tables[0]["rows"] == [
+        ["Python", "3"],
+        ["Java", "4"],
+        ["DBMS", "5"]
+    ]
+
+
+def test_table_empty_cells(tmp_path):
+    file = tmp_path / "empty_cells.html"
+
+    file.write_text("""
+    <table>
+        <tr><th>Subject</th><th>Credits</th></tr>
+        <tr><td>Python</td><td></td></tr>
+    </table>
+    """, encoding="utf-8")
+
+    result = parse_html(file)
+    tables = [e for e in result["elements"]
+              if e["type"] == "Table"]
+
+    assert tables[0]["rows"] == [["Python", ""]]
+
+
+def test_table_merged_cells(tmp_path):
+    file = tmp_path / "merged_cells.html"
+
+    file.write_text("""
+    <table>
+        <tr><th>Course</th><th>Subject</th></tr>
+        <tr><td rowspan="2">CSE</td><td>Python</td></tr>
+        <tr><td>Java</td></tr>
+        <tr><td colspan="2">Completed</td></tr>
+    </table>
+    """, encoding="utf-8")
+
+    result = parse_html(file)
+    tables = [e for e in result["elements"]
+              if e["type"] == "Table"]
+
+    assert tables[0]["rows"] == [
+        ["CSE", "Python"],
+        ["CSE", "Java"],
+        ["Completed", "Completed"]
+    ]
+
+
+def test_table_thead_tbody(tmp_path):
+    file = tmp_path / "structured_table.html"
+
+    file.write_text("""
+    <table>
+        <thead>
+            <tr><th>Subject</th><th>Credits</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Python</td><td>3</td></tr>
+        </tbody>
+    </table>
+    """, encoding="utf-8")
+
+    result = parse_html(file)
+    tables = [e for e in result["elements"]
+              if e["type"] == "Table"]
+
+    assert tables[0]["columns"] == ["Subject", "Credits"]
+    assert tables[0]["rows"] == [["Python", "3"]]

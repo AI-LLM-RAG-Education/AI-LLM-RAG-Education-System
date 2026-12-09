@@ -102,3 +102,21 @@ The Unstructured HTML parser has been implemented and tested successfully. It ex
 **Implemented by:** Sk. Baji Vali
 
 **Branch:** feature/m2-baji-html
+
+
+## 11. Additional Parser Improvements
+
+- Extracted the HTML document title.
+- Preserved H1, H2 and H3 heading hierarchy.
+- Maintained the common JSON output structure.
+- Added malformed HTML handling.
+- Added Unstructured parsing exception handling.
+- Improved table extraction for:
+  - Tables without headers
+  - Multiple rows
+  - Empty cells
+  - Rowspan and colspan
+  - Thead and tbody structures
+
+The automated test suite has been extended from
+13 to 21 test cases.
