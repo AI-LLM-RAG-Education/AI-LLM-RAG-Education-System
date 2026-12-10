@@ -23,6 +23,12 @@ HEADING_TYPES = {
     "heading1",
     "heading2",
     "heading3",
+    "title1",
+    "title2",
+    "title3",
+    "h1",
+    "h2",
+    "h3",
 }
 
 
@@ -43,7 +49,7 @@ def extract_unit_from_heading(
         or element.get("element_type")
         or element.get("category")
         or ""
-    ).casefold().replace(" ", "").replace("_", "")
+    ).casefold().replace(" ", "").replace("_", "").replace("-", "")
     is_heading = element_type in HEADING_TYPES or element.get("is_heading") is True
     if not is_heading:
         return None

@@ -219,6 +219,7 @@ def test_jsonl_rejects_invalid_records_without_writing(tmp_path):
     [
         ("docling", "Heading", "Unit 1: Introduction", "Unit 1"),
         ("docling", "section_header", "UNIT-I", "Unit I"),
+        ("docling", "Section-Header", "Unit 5", "Unit 5"),
         ("pymupdf", "Heading", "Unit 2 – Networks", "Unit 2"),
         ("unstructured", "Title", "Unit IV – Architecture", "Unit IV"),
         ("docling", "Heading", "Chapter 1: Overview", "Chapter 1"),
