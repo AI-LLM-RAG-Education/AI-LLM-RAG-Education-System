@@ -6,6 +6,7 @@ from app.ingestion.normalizer import (
     MetadataValidationError,
     normalize_docling_output,
     normalize_pymupdf_output,
+    normalize_unstructured_output,
     validate_metadata,
     write_jsonl,
 )
@@ -47,6 +48,7 @@ def test_valid_metadata_and_docling_normalization(manifest_path, tmp_path):
             "document": "JAVA NOTES.pdf",
             "page": 1,
             "content": "Unit 1: Introduction",
+            "element_type": "Heading",
             "parser_name": "docling",
             "source_path": str(source_path),
         },
@@ -57,6 +59,7 @@ def test_valid_metadata_and_docling_normalization(manifest_path, tmp_path):
             "document": "JAVA NOTES.pdf",
             "page": 4,
             "content": "Java content",
+            "element_type": "Paragraph",
             "parser_name": "docling",
             "source_path": str(source_path),
         },
@@ -209,3 +212,73 @@ def test_jsonl_rejects_invalid_records_without_writing(tmp_path):
         write_jsonl([invalid_record], output_path)
 
     assert not output_path.exists()
+
+
+@pytest.mark.parametrize(
+    ("parser_name", "element_type", "heading", "expected_unit"),
+    [
+        ("docling", "Heading", "Unit 1: Introduction", "Unit 1"),
+        ("docling", "section_header", "UNIT-I", "Unit I"),
+        ("pymupdf", "Heading", "Unit 2 – Networks", "Unit 2"),
+        ("unstructured", "Title", "Unit IV – Architecture", "Unit IV"),
+        ("docling", "Heading", "Chapter 1: Overview", "Chapter 1"),
+        ("pymupdf", "Heading", "Module 3 - Design", "Module 3"),
+    ],
+)
+def test_typed_heading_updates_unit_context(
+    manifest_path, tmp_path, parser_name, element_type, heading, expected_unit
+):
+    source_path = tmp_path / "JAVA NOTES.pdf"
+    normalize = {
+        "docling": normalize_docling_output,
+        "pymupdf": normalize_pymupdf_output,
+        "unstructured": normalize_unstructured_output,
+    }[parser_name]
+    parser_elements = [
+        {"type": element_type, "text": heading, "page_number": [1]},
+        {"type": "Paragraph", "text": "Following text", "page_number": [1]},
+    ]
+    parsed_output = {"elements": parser_elements}
+
+    records = normalize(parsed_output, source_path, manifest_path)
+
+    assert records[0]["unit"] == expected_unit
+    assert records[1]["unit"] == expected_unit
+
+
+def test_ordinary_paragraph_with_unit_words_does_not_set_context(
+    manifest_path, tmp_path
+):
+    record = normalize_docling_output(
+        docling_output(
+            [{"type": "Paragraph", "text": "The unit 1 topic follows.", "page_number": [1]}]
+        ),
+        tmp_path / "JAVA NOTES.pdf",
+        manifest_path,
+    )[0]
+
+    assert record["unit"] is None
+
+
+def test_heading_context_changes_only_after_an_explicit_heading(
+    manifest_path, tmp_path
+):
+    records = normalize_docling_output(
+        docling_output(
+            [
+                {"type": "Heading", "text": "Unit 1", "page_number": [1]},
+                {"type": "Paragraph", "text": "Unit 4 is mentioned here", "page_number": [1]},
+                {"type": "section_header", "text": "Unit 2", "page_number": [2]},
+                {"type": "Paragraph", "text": "Second unit content", "page_number": [2]},
+            ]
+        ),
+        tmp_path / "JAVA NOTES.pdf",
+        manifest_path,
+    )
+
+    assert [record["unit"] for record in records] == [
+        "Unit 1",
+        "Unit 1",
+        "Unit 2",
+        "Unit 2",
+    ]

@@ -2,6 +2,8 @@
 
 import csv
 import os
+import re
+from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Union
 
@@ -9,6 +11,19 @@ from typing import Dict, List, Mapping, Optional, Union
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST_PATH = PROJECT_ROOT / "documents" / "document_manifest.csv"
 ManifestRow = Dict[str, str]
+UNIT_HEADING_PATTERN = re.compile(
+    r"^\s*(unit|chapter|module)\s*(?:[-\u2013\u2014]\s*)?"
+    r"(?:no\.?\s*)?([0-9]+|[ivxlcdm]+)(?=$|[\s:.,\-\u2013\u2014])",
+    re.IGNORECASE,
+)
+HEADING_TYPES = {
+    "heading",
+    "sectionheader",
+    "title",
+    "heading1",
+    "heading2",
+    "heading3",
+}
 
 
 def _clean(value: Optional[str]) -> Optional[str]:
@@ -17,6 +32,33 @@ def _clean(value: Optional[str]) -> Optional[str]:
         return None
     value = value.strip()
     return value or None
+
+
+def extract_unit_from_heading(
+    element: Mapping[str, object], content: str
+) -> Optional[str]:
+    """Return a unit/chapter/module label only for explicitly typed headings."""
+    element_type = str(
+        element.get("type")
+        or element.get("element_type")
+        or element.get("category")
+        or ""
+    ).casefold().replace(" ", "").replace("_", "")
+    is_heading = element_type in HEADING_TYPES or element.get("is_heading") is True
+    if not is_heading:
+        return None
+
+    match = UNIT_HEADING_PATTERN.match(content)
+    if match is None:
+        return None
+
+    heading_kind = match.group(1).capitalize()
+    value = match.group(2)
+    if value.isdigit():
+        value = str(int(value))
+    else:
+        value = value.upper()
+    return "{} {}".format(heading_kind, value)
 
 
 def load_manifest(
@@ -33,6 +75,19 @@ def load_manifest(
             reader = csv.DictReader(manifest_file)
             if not reader.fieldnames:
                 raise ValueError("Document manifest has no header")
+
+            header_counts = Counter(
+                (name or "").strip().casefold() for name in reader.fieldnames
+            )
+            duplicates = sorted(
+                name for name, count in header_counts.items() if name and count > 1
+            )
+            if duplicates:
+                raise ValueError(
+                    "Document manifest has duplicate columns: {}".format(
+                        ", ".join(duplicates)
+                    )
+                )
 
             missing_columns = required_columns - set(reader.fieldnames)
             if missing_columns:

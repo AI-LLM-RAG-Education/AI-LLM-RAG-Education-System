@@ -1,13 +1,14 @@
-"""Normalize known parser results into metadata-bearing JSONL records."""
+"""Normalize parser results into metadata-bearing JSONL records."""
 
 import json
-import re
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 
 from app.ingestion.metadata_extractor import (
     DEFAULT_MANIFEST_PATH,
     extract_document_metadata,
+    extract_unit_from_heading,
 )
 
 
@@ -24,9 +25,6 @@ REQUIRED_FIELDS = (
     "parser_name",
     "source_path",
 )
-UNIT_PATTERN = re.compile(
-    r"\bunit\s*(?:no\.?\s*)?([0-9]+|[ivxlcdm]+)\b", re.IGNORECASE
-)
 
 
 class MetadataValidationError(ValueError):
@@ -42,6 +40,8 @@ def _page_value(value: Any) -> PageValue:
     """Convert parser page lists to a scalar when there is exactly one page."""
     if value is None:
         return None
+    if isinstance(value, str) and value.strip().isdigit():
+        value = int(value.strip())
     if isinstance(value, (list, tuple)):
         if not value:
             return None
@@ -54,36 +54,220 @@ def _page_value(value: Any) -> PageValue:
     return value
 
 
+class _HTMLTableParser(HTMLParser):
+    """Extract row and cell text from HTML tables without external packages."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.rows: List[List[str]] = []
+        self.header: List[bool] = []
+        self._row: Optional[List[str]] = None
+        self._cell: Optional[List[str]] = None
+        self._is_header_cell = False
+
+    def handle_starttag(self, tag: str, _attrs: list) -> None:
+        if tag == "tr":
+            self._row = []
+            self._is_header_cell = False
+        elif tag in {"td", "th"} and self._row is not None:
+            self._cell = []
+            self._is_header_cell = self._is_header_cell or tag == "th"
+        elif tag == "br" and self._cell is not None:
+            self._cell.append(" ")
+
+    def handle_data(self, data: str) -> None:
+        if self._cell is not None:
+            self._cell.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in {"td", "th"} and self._row is not None and self._cell is not None:
+            self._row.append(" ".join("".join(self._cell).split()))
+            self._cell = None
+        elif tag == "tr" and self._row is not None:
+            if self._row:
+                self.rows.append(self._row)
+                self.header.append(self._is_header_cell)
+            self._row = None
+
+
+def _object_mapping(value: Any) -> Mapping[str, Any]:
+    """Convert parser element and metadata objects to mapping-like values."""
+    if isinstance(value, Mapping):
+        return value
+
+    to_dict = getattr(value, "to_dict", None)
+    if callable(to_dict):
+        converted = to_dict()
+        if isinstance(converted, Mapping):
+            return converted
+
+    names = (
+        "type",
+        "category",
+        "text",
+        "metadata",
+        "page_number",
+        "text_as_html",
+        "table",
+        "table_data",
+        "rows",
+        "columns",
+        "cells",
+        "file_name",
+        "filename",
+        "file_directory",
+        "filetype",
+    )
+    converted = {
+        name: getattr(value, name)
+        for name in names
+        if hasattr(value, name)
+    }
+    if not converted:
+        raise ValueError("Parser element must be an object or mapping")
+    return converted
+
+
+def _metadata(element: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Return optional nested parser metadata as a mapping."""
+    value = element.get("metadata")
+    if value is None:
+        return {}
+    return _object_mapping(value)
+
+
+def _cell_text(cell: Any) -> str:
+    """Convert common parser cell representations to text."""
+    if isinstance(cell, Mapping):
+        for key in ("text", "value", "content"):
+            if key in cell:
+                return _cell_text(cell[key])
+        return json.dumps(cell, ensure_ascii=False, separators=(",", ":"))
+    if cell is None:
+        return ""
+    if isinstance(cell, (list, tuple)):
+        return " ".join(_cell_text(value) for value in cell)
+    if not isinstance(cell, (str, int, float, bool)):
+        for key in ("text", "value", "content"):
+            value = getattr(cell, key, None)
+            if value is not None:
+                return _cell_text(value)
+    return str(cell)
+
+
+def _row_values(value: Any) -> List[List[str]]:
+    """Convert structured rows/cells into a rectangular text representation."""
+    if value is None:
+        return []
+    if isinstance(value, Mapping):
+        nested = value.get("rows") or value.get("data") or value.get("cells")
+        if nested is not None:
+            value = nested
+        else:
+            value = [value]
+    if not isinstance(value, (list, tuple)):
+        return []
+
+    rows: List[List[str]] = []
+    for row in value:
+        if isinstance(row, Mapping):
+            cells = row.get("cells") or row.get("values")
+            if cells is None:
+                cells = list(row.values())
+        else:
+            cells = row if isinstance(row, (list, tuple)) else [row]
+        rows.append([_cell_text(cell) for cell in cells])
+    return rows
+
+
+def _table_content(element: Mapping[str, Any]) -> str:
+    """Return a stable JSON representation while retaining available table data."""
+    metadata = _metadata(element)
+    table_value = element.get("table")
+    if table_value is None:
+        table_value = element.get("table_data")
+    if table_value is None:
+        table_value = metadata.get("table_data") or metadata.get("table")
+    if table_value is None:
+        text_value = element.get("text")
+        if isinstance(text_value, Mapping):
+            table_value = text_value
+        elif text_value is not None and not isinstance(text_value, (str, bytes)):
+            table_value = _object_mapping(text_value)
+    if isinstance(table_value, Mapping):
+        table = table_value
+    elif isinstance(table_value, (list, tuple)):
+        table = {"rows": table_value}
+    elif table_value is not None and not isinstance(table_value, str):
+        table = _object_mapping(table_value)
+    else:
+        table = {}
+
+    columns = element.get(
+        "columns", metadata.get("columns", table.get("columns", []))
+    )
+    if not isinstance(columns, (list, tuple)):
+        columns = []
+    normalized_columns = [_cell_text(column) for column in columns]
+
+    rows_value = element.get("rows")
+    if rows_value is None:
+        rows_value = metadata.get(
+            "rows", table.get("rows", metadata.get("cells", table.get("cells")))
+        )
+    rows = _row_values(rows_value)
+
+    html_value = (
+        element.get("text_as_html")
+        or element.get("table_as_html")
+        or element.get("html")
+        or table.get("text_as_html")
+        or table.get("html")
+        or metadata.get("text_as_html")
+    )
+    if html_value is None and isinstance(table_value, str):
+        html_value = table_value
+    text = element.get("text")
+    if not html_value and isinstance(text, str) and "<table" in text.casefold():
+        html_value = text
+
+    if not rows and isinstance(html_value, str) and html_value.strip():
+        parser = _HTMLTableParser()
+        parser.feed(html_value)
+        if parser.rows:
+            if parser.header[0]:
+                normalized_columns = parser.rows[0]
+                rows = parser.rows[1:]
+            else:
+                rows = parser.rows
+
+    table_result: Dict[str, Any] = {
+        "columns": normalized_columns,
+        "rows": rows,
+    }
+    if not rows and not normalized_columns:
+        text_value = text if isinstance(text, str) else ""
+        if not text_value.strip() and isinstance(html_value, str):
+            text_value = html_value
+        if text_value.strip() and not (
+            isinstance(html_value, str) and "<table" in html_value.casefold()
+        ):
+            table_result["text"] = text_value
+
+    return json.dumps(table_result, ensure_ascii=False, separators=(",", ":"))
+
+
 def _element_content(element: Mapping[str, Any]) -> str:
     """Read text content or retain table cells as deterministic JSON text."""
+    element_type = str(element.get("type", "")).casefold()
+    if element_type == "table":
+        return _table_content(element)
+
     text = element.get("text")
     if isinstance(text, str):
         return text
 
-    if element.get("type") == "Table":
-        table = {
-            "columns": element.get("columns", []),
-            "rows": element.get("rows", []),
-        }
-        return json.dumps(table, ensure_ascii=False, separators=(",", ":"))
-
     return ""
-
-
-def _unit_from_heading(element: Mapping[str, Any], content: str) -> Optional[str]:
-    """Extract a unit label only from an explicitly marked heading."""
-    element_type = str(element.get("type", "")).casefold()
-    if element_type not in {"heading", "section_header"}:
-        return None
-    match = UNIT_PATTERN.search(content)
-    if match is None:
-        return None
-    unit_number = match.group(1)
-    if unit_number.isdigit():
-        unit_number = str(int(unit_number))
-    else:
-        unit_number = unit_number.upper()
-    return "Unit {}".format(unit_number)
 
 
 def _normalize_elements(
@@ -116,19 +300,25 @@ def _normalize_elements(
         if not isinstance(element, Mapping):
             raise ValueError("Parser element {} must be an object".format(index))
 
+        metadata = _metadata(element)
         content = _element_content(element)
-        heading_unit = _unit_from_heading(element, content)
+        heading_unit = extract_unit_from_heading(element, content)
         if heading_unit is not None:
             current_unit = heading_unit
 
+        page_number = element.get("page_number")
+        if page_number is None:
+            page_number = element.get("page", metadata.get("page_number"))
+        element_type = element.get("element_type") or element.get("type")
         records.append(
             {
                 "document_id": document_metadata["document_id"],
                 "course": document_metadata["course"],
                 "unit": current_unit,
                 "document": document,
-                "page": _page_value(element.get("page_number")),
+                "page": _page_value(page_number),
                 "content": content,
+                "element_type": str(element_type) if element_type is not None else None,
                 "parser_name": parser_label,
                 "source_path": document_metadata["source_path"],
             }
@@ -153,6 +343,88 @@ def normalize_pymupdf_output(
 ) -> List[NormalizedRecord]:
     """Normalize the Docling-compatible structure returned by PDF fallback."""
     return _normalize_elements(parsed_output, source_path, "pymupdf", manifest_path)
+
+
+def normalize_unstructured_output(
+    parsed_output: Union[Mapping[str, Any], Sequence[Any]],
+    source_path: Union[str, Path],
+    manifest_path: Union[str, Path] = DEFAULT_MANIFEST_PATH,
+) -> List[NormalizedRecord]:
+    """Normalize Unstructured element dictionaries or element objects.
+
+    Accepts either ``{"elements": [...]}`` or the element sequence returned by
+    Unstructured partition functions. Parser-specific extraction stays outside
+    this function; the input must already contain ordered elements.
+    """
+    if isinstance(parsed_output, Mapping):
+        raw_elements = parsed_output.get("elements")
+        parser_output = dict(parsed_output)
+    elif isinstance(parsed_output, Sequence) and not isinstance(
+        parsed_output, (str, bytes)
+    ):
+        raw_elements = parsed_output
+        parser_output = {}
+    else:
+        raise ValueError("Unstructured output must be an elements list or object")
+
+    if not isinstance(raw_elements, (list, tuple)):
+        raise ValueError("Unstructured output must contain an elements list")
+
+    normalized_elements: List[Dict[str, Any]] = []
+    document_name = parser_output.get("document_name")
+    for index, raw_element in enumerate(raw_elements):
+        try:
+            element = dict(_object_mapping(raw_element))
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                "Unstructured element {} must be an object".format(index)
+            ) from error
+
+        metadata = _metadata(element)
+        original_type = (
+            element.get("type")
+            or element.get("category")
+            or element.get("element_type")
+            or type(raw_element).__name__
+        )
+        category = str(original_type)
+        category_key = category.casefold().replace("_", "").replace(" ", "")
+        type_mapping = {
+            "title": "Title",
+            "narrativetext": "NarrativeText",
+            "text": "Text",
+            "listitem": "ListItem",
+            "table": "Table",
+            "heading": "Heading",
+            "sectionheader": "section_header",
+            "paragraph": "Paragraph",
+        }
+        element["type"] = type_mapping.get(category_key, category)
+        element["element_type"] = category
+
+        if "page_number" not in element and metadata.get("page_number") is not None:
+            element["page_number"] = metadata["page_number"]
+        if "text" not in element and isinstance(element.get("element"), str):
+            element["text"] = element["element"]
+        if document_name is None:
+            candidate = (
+                metadata.get("filename")
+                or metadata.get("file_name")
+                or element.get("filename")
+                or element.get("file_name")
+            )
+            if isinstance(candidate, str) and candidate.strip():
+                document_name = Path(candidate).name
+        normalized_elements.append(element)
+
+    parser_output["elements"] = normalized_elements
+    parser_output["document_name"] = document_name
+    parser_label = parser_output.get("parser")
+    if not isinstance(parser_label, str) or not parser_label.strip():
+        parser_output["parser"] = "unstructured"
+    return _normalize_elements(
+        parser_output, source_path, "unstructured", manifest_path
+    )
 
 
 def validate_metadata(record: Mapping[str, Any]) -> List[ValidationIssue]:
