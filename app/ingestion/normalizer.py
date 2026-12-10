@@ -194,6 +194,16 @@ def _table_content(element: Mapping[str, Any]) -> str:
             table_value = text_value
         elif text_value is not None and not isinstance(text_value, (str, bytes)):
             table_value = _object_mapping(text_value)
+    if isinstance(table_value, str):
+        stripped_table_value = table_value.strip()
+        if stripped_table_value.startswith(("{", "[")):
+            try:
+                decoded_table = json.loads(stripped_table_value)
+            except json.JSONDecodeError:
+                decoded_table = None
+            if isinstance(decoded_table, (Mapping, list)):
+                table_value = decoded_table
+
     if isinstance(table_value, Mapping):
         table = table_value
     elif isinstance(table_value, (list, tuple)):
