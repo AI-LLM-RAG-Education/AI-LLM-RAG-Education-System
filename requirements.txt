@@ -1,3 +1,10 @@
+feature/m2-suresh
 pymupdf>=1.24
 docling>=2.0.0
 pypdf>=3.0.0
+
+pymupdf>=1.24
+unstructured
+beautifulsoup4
+pytest
+main
