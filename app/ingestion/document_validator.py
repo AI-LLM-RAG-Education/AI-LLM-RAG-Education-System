@@ -1,11 +1,13 @@
 
 import csv
+import os
 import zipfile
-from collections import Counter
 from pathlib import Path
 from typing import List, Optional, Union
 
 from pypdf import PdfReader
+
+from app.ingestion.metadata_extractor import normalize_manifest_headers
 
 SUPPORTED_EXTENSIONS = {
     ".pdf", ".docx", ".pptx", ".html", ".htm", ".md"
@@ -87,7 +89,6 @@ def validate_documents(manifest_path: Union[str, Path]) -> List[str]:
     errors = []
     seen_ids = set()
     seen_paths = set()
-    seen_filenames = set()
 
     # Manifest paths such as documents/notes/file.pdf
     # are interpreted relative to the project root.
@@ -103,31 +104,29 @@ def validate_documents(manifest_path: Union[str, Path]) -> List[str]:
             if not reader.fieldnames:
                 return ["Manifest is empty or has no header"]
 
-            column_counts = Counter(
-                (name or "").strip().casefold() for name in reader.fieldnames
-            )
-            duplicate_columns = sorted(
-                name for name, count in column_counts.items() if name and count > 1
+            normalized_headers, duplicate_columns, blank_columns = (
+                normalize_manifest_headers(reader.fieldnames)
             )
             if duplicate_columns:
                 errors.extend(
-                    "Duplicate manifest column name: {}".format(name)
+                    "Duplicate manifest column name after normalization: {}".format(
+                        name
+                    )
                     for name in duplicate_columns
                 )
 
-            blank_columns = [
-                str(index + 1)
-                for index, name in enumerate(reader.fieldnames)
-                if not (name or "").strip()
-            ]
             if blank_columns:
                 errors.append(
                     "Manifest has empty column name(s) at position(s): {}".format(
-                        ", ".join(blank_columns)
+                        ", ".join(str(position) for position in blank_columns)
                     )
                 )
 
-            missing_columns = REQUIRED_FIELDS - set(reader.fieldnames)
+            if duplicate_columns or blank_columns:
+                return errors
+
+            reader.fieldnames = normalized_headers
+            missing_columns = REQUIRED_FIELDS - set(normalized_headers)
 
             if missing_columns:
                 errors.append(
@@ -165,17 +164,6 @@ def validate_documents(manifest_path: Union[str, Path]) -> List[str]:
                         )
                     seen_ids.add(document_id)
 
-                # Check duplicate document paths
-                if source_path:
-                    normalized_path = str(Path(source_path)).casefold()
-
-                    if normalized_path in seen_paths:
-                        errors.append(
-                            f"Row {row_number}: duplicate document entry "
-                            f"{source_path}"
-                        )
-                    seen_paths.add(normalized_path)
-
                 if filename:
                     if (
                         filename in {".", ".."}
@@ -190,18 +178,20 @@ def validate_documents(manifest_path: Union[str, Path]) -> List[str]:
                             f"filename {filename!r}"
                         )
 
-                    normalized_filename = filename.casefold()
-                    if normalized_filename in seen_filenames:
-                        errors.append(
-                            f"Row {row_number}, column filename: duplicate filename "
-                            f"{filename!r} creates ambiguous manifest lookup"
-                        )
-                    else:
-                        seen_filenames.add(normalized_filename)
-
                 # Check extension
                 if source_path:
                     path = Path(source_path)
+                    if not path.is_absolute():
+                        path = project_root / path
+                    path = path.resolve()
+
+                    normalized_path = os.path.normcase(str(path))
+                    if normalized_path in seen_paths:
+                        errors.append(
+                            f"Row {row_number}: duplicate document entry "
+                            f"{source_path}"
+                        )
+                    seen_paths.add(normalized_path)
 
                     if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
                         errors.append(
@@ -225,10 +215,6 @@ def validate_documents(manifest_path: Union[str, Path]) -> List[str]:
                             f"Row {row_number}, column file_type: {file_type!r} "
                             f"does not match source_path extension {path.suffix!r}"
                         )
-
-                    # Resolve relative paths from project root
-                    if not path.is_absolute():
-                        path = project_root / path
 
                     file_error = validate_file(path)
 

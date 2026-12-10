@@ -134,6 +134,31 @@ def test_empty_text_does_not_discard_structured_table_data(manifest_path):
     ]
 
 
+def test_non_empty_table_text_and_structured_data_are_valid(manifest_path):
+    manifest, source = manifest_path
+
+    record = normalize_unstructured_output(
+        [
+            {
+                "type": "Table",
+                "text": "Topic: Java",
+                "columns": ["Topic"],
+                "rows": [["Java"]],
+            }
+        ],
+        source,
+        manifest,
+    )[0]
+
+    assert json.loads(record["content"]) == {
+        "columns": ["Topic"],
+        "rows": [["Java"]],
+    }
+    assert not [
+        issue for issue in validate_metadata(record) if issue["severity"] == "error"
+    ]
+
+
 def test_parser_table_object_in_text_field_is_preserved(manifest_path):
     manifest, source = manifest_path
 
@@ -176,9 +201,7 @@ def test_json_encoded_table_data_is_preserved_with_empty_text(manifest_path):
     }
 
 
-def test_completely_empty_table_is_representable_without_validation_error(
-    manifest_path,
-):
+def test_completely_empty_table_is_not_a_valid_record(manifest_path):
     manifest, source = manifest_path
 
     record = normalize_unstructured_output(
@@ -186,9 +209,11 @@ def test_completely_empty_table_is_representable_without_validation_error(
     )[0]
 
     assert json.loads(record["content"]) == {"columns": [], "rows": []}
-    assert not [
-        issue for issue in validate_metadata(record) if issue["severity"] == "error"
-    ]
+    assert any(
+        issue["field"] == "content"
+        and issue["severity"] == "error"
+        for issue in validate_metadata(record)
+    )
 
 
 def test_missing_parser_metadata_uses_manifest_and_null_page(manifest_path):

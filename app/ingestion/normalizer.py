@@ -40,17 +40,27 @@ def _page_value(value: Any) -> PageValue:
     """Convert parser page lists to a scalar when there is exactly one page."""
     if value is None:
         return None
-    if isinstance(value, str) and value.strip().isdigit():
-        value = int(value.strip())
+    if isinstance(value, str):
+        stripped_value = value.strip()
+        if stripped_value.isdecimal():
+            value = int(stripped_value)
     if isinstance(value, (list, tuple)):
         if not value:
             return None
-        pages = list(value)
-        if any(type(page) is not int or page < 1 for page in pages):
-            raise ValueError("Page numbers must be positive integers")
+        pages = []
+        for page in value:
+            if isinstance(page, str) and page.strip().isdecimal():
+                page = int(page.strip())
+            if type(page) is not int or page < 1:
+                raise ValueError(
+                    "Page numbers must be positive integers or numeric strings"
+                )
+            pages.append(page)
         return pages[0] if len(pages) == 1 else pages
     if type(value) is not int or value < 1:
-        raise ValueError("Page number must be a positive integer")
+        raise ValueError(
+            "Page number must be a positive integer or numeric string"
+        )
     return value
 
 
@@ -103,7 +113,11 @@ def _object_mapping(value: Any) -> Mapping[str, Any]:
 
     names = (
         "type",
+        "element_type",
         "category",
+        "label",
+        "is_heading",
+        "docling_level",
         "text",
         "metadata",
         "page_number",
@@ -312,7 +326,9 @@ def _normalize_elements(
 
         metadata = _metadata(element)
         content = _element_content(element)
-        heading_unit = extract_unit_from_heading(element, content)
+        heading_element = dict(element)
+        heading_element["metadata"] = metadata
+        heading_unit = extract_unit_from_heading(heading_element, content)
         if heading_unit is not None:
             current_unit = heading_unit
 
@@ -410,7 +426,8 @@ def normalize_unstructured_output(
             "paragraph": "Paragraph",
         }
         element["type"] = type_mapping.get(category_key, category)
-        element["element_type"] = category
+        if "element_type" not in element:
+            element["element_type"] = category
 
         if "page_number" not in element and metadata.get("page_number") is not None:
             element["page_number"] = metadata["page_number"]
@@ -465,6 +482,29 @@ def validate_metadata(record: Mapping[str, Any]) -> List[ValidationIssue]:
     content = record.get("content")
     if not isinstance(content, str) or not content.strip():
         add_issue("error", "content", "Content must be non-empty text")
+    elif str(record.get("element_type") or "").casefold() == "table":
+        try:
+            table_content = json.loads(content)
+        except json.JSONDecodeError:
+            add_issue("error", "content", "Table content must be valid JSON")
+        else:
+            has_table_data = (
+                isinstance(table_content, Mapping)
+                and bool(
+                    table_content.get("columns")
+                    or table_content.get("rows")
+                    or (
+                        isinstance(table_content.get("text"), str)
+                        and table_content["text"].strip()
+                    )
+                )
+            )
+            if not has_table_data:
+                add_issue(
+                    "error",
+                    "content",
+                    "Table content must contain structured data or non-empty text",
+                )
 
     page = record.get("page")
     if page is not None:

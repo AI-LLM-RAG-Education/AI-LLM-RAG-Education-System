@@ -1,0 +1,290 @@
+[33mcommit a0c2187a397c326a524255ad0292ad3e5a7a6b54[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/m2-suresh-metadata[m[33m, [m[1;31morigin/feature/m2-suresh-metadata[m[33m)[m
+Author: pundla suresh <sureshpundla9@gmail.com>
+Date:   Thu Dec 10 15:48:42 2026 +0530
+
+    docs(m2): update metadata schema documentation
+    
+    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 7165f4920ccf5a1b9bd9f12092faa6b3c5297515[m
+Author: pundla suresh <sureshpundla9@gmail.com>
+Date:   Thu Dec 10 15:48:13 2026 +0530
+
+    test(m2): add normalization and manifest validation tests
+    
+    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 4047a90bdb8572e381bfbd5f2a6fee476e012dcd[m
+Author: pundla suresh <sureshpundla9@gmail.com>
+Date:   Thu Dec 10 15:47:52 2026 +0530
+
+    feat(m2): improve manifest validation
+    
+    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 8a788c5b3335247844bd35d0ad25e4964c28a23c[m
+Author: pundla suresh <sureshpundla9@gmail.com>
+Date:   Thu Dec 10 15:47:41 2026 +0530
+
+    fix(m2): preserve valid table data during normalization
+    
+    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit cacbd7d3fbf4af985ee4e5178432a540527fe9e0[m
+Author: pundla suresh <sureshpundla9@gmail.com>
+Date:   Thu Dec 10 15:47:09 2026 +0530
+
+    feat(m2): improve unit heading detection
+    
+    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit c530e55175340c70ae35810056f134a759048682[m
+Author: pundla suresh <sureshpundla9@gmail.com>
+Date:   Thu Dec 10 15:46:42 2026 +0530
+
+    feat(m2): add Unstructured output normalization
+    
+    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
+
+[33mcommit 20d94e332baaf5a2bec0758f18dff5699de93b9d[m
+Author: pundla suresh <sureshpundla9@gmail.com>
+Date:   Thu Dec 10 13:34:29 2026 +0530
+
+    invested
+
+[33mcommit 5cc06bae430282187c2feb0534cb1ef3db3c3110[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Merge: 30caad9 b4a97d8
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Wed Dec 9 14:45:18 2026 +0530
+
+    Merge pull request #15 from AI-LLM-RAG-Education/feature/m2-pdf-fallback
+    
+    Feature/m2 pdf fallback
+
+[33mcommit b4a97d8e53ed6a5dfeae93454d01d30359b1d6c7[m[33m ([m[1;31morigin/feature/m2-pdf-fallback[m[33m)[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Wed Dec 9 14:11:50 2026 +0530
+
+    docs(M2.2): add M2.2 PDF fallback documentation
+
+[33mcommit 57a19e1028b7fc8e4d1d1e60d64e8e97cf8367cb[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Wed Dec 9 14:11:50 2026 +0530
+
+    test(M2.2): add PDF fallback unit tests
+
+[33mcommit e184ef180b6103127855fb260976d1f4f14126dc[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Wed Dec 9 14:11:49 2026 +0530
+
+    build(M2.2): add pymupdf dependency
+
+[33mcommit 23d456545de84a6268f255667db889bd617895ca[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Wed Dec 9 14:11:49 2026 +0530
+
+    feat(M2.2): add PyMuPDF PDF fallback parser with OCR and table support
+
+[33mcommit 30caad9ad08a09dabae0d8cc82c59bb2fd320152[m
+Merge: 2a7cfc5 9d507b5
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Wed Dec 9 12:30:39 2026 +0530
+
+    Merge pull request #13 from AI-LLM-RAG-Education/feature/data-yasaswini
+    
+    M2.1: Implement Primary Document Parsing using Docling
+
+[33mcommit 2a7cfc5edeac7cb928c0bfce613e3dcf80d2f6dd[m
+Merge: 103b0ac 75cb373
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Wed Dec 9 12:30:03 2026 +0530
+
+    Merge pull request #12 from AI-LLM-RAG-Education/feature/data-sirisha
+    
+    Feature/data sirisha
+
+[33mcommit 9d507b553ccbfcb3fc499069cae361d9ef719ace[m[33m ([m[1;31morigin/feature/data-yasaswini[m[33m)[m
+Merge: f26840a 103b0ac
+Author: YasaswiniTadikonda <yasaswinitadikonda@gmail.com>
+Date:   Wed Dec 9 12:29:27 2026 +0530
+
+    Merge branch 'main' into feature/data-yasaswini
+
+[33mcommit f26840afe0d1034864b9c471c16cb01ea55d3923[m
+Author: Yasaswini Tadikonda <yasaswinitadikonda@gmail.com>
+Date:   Wed Dec 9 12:09:37 2026 +0530
+
+    chore: update gitignore for Python environment
+
+[33mcommit cb1f09786d0224dacb7099bd190c4e21a7081647[m
+Author: Yasaswini Tadikonda <yasaswinitadikonda@gmail.com>
+Date:   Wed Dec 9 12:08:34 2026 +0530
+
+    (m2): implement Docling document parser
+
+[33mcommit 1dde2b7ec593b70d8191a23895d4876cfdc09bbe[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Tue Dec 8 23:10:38 2026 +0530
+
+    docs(m2): document input dataset and manifest
+
+[33mcommit 457667d9bd198f0dadf8269ef1a1b197b7850ac8[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Tue Dec 8 23:10:30 2026 +0530
+
+    test(m2): add document validation tests
+
+[33mcommit 594d42b58b0d9d9232f04dd9ed2c9b1f7e7a621e[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Tue Dec 8 23:10:22 2026 +0530
+
+    feat(m2): implement document validation
+
+[33mcommit 0b63156dacc7dd5b45ce1ec898a5880ff65ec099[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Tue Dec 8 23:09:56 2026 +0530
+
+    feat(m2): add educational document collection
+
+[33mcommit 75cb373ba0d625c498fce27d93c6fcdcfac668c9[m[33m ([m[1;31morigin/feature/m2-docling-parser-yasaswini[m[33m)[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Tue Dec 8 23:10:38 2026 +0530
+
+    docs(m2): document input dataset and manifest
+
+[33mcommit 38f9885ca907d6cd37abd0c03174bce083fb0c5e[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Tue Dec 8 23:10:30 2026 +0530
+
+    test(m2): add document validation tests
+
+[33mcommit 54a8d265a834227831966d0ecf12aba434e92f03[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Tue Dec 8 23:10:22 2026 +0530
+
+    feat(m2): implement document validation
+
+[33mcommit 4915736bc430d3a4c2c4e8ec9f56dd7217d02e1b[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Tue Dec 8 23:09:56 2026 +0530
+
+    feat(m2): add educational document collection
+
+[33mcommit 103b0acf2d844c9af89f7b1069153e273b795577[m[33m ([m[1;31morigin/feature/data-baji[m[33m)[m
+Merge: 431ccd1 261bdca
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Sat Nov 7 20:54:07 2026 +0530
+
+    Merge pull request #7 from AI-LLM-RAG-Education/feature/data-sirisha
+    
+    M1.2: Synthetic data generator, README and relationship tests
+
+[33mcommit 261bdcade5de120907e81ad2b6b061dd89205e82[m
+Merge: 2e56969 431ccd1
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Sat Nov 7 20:52:36 2026 +0530
+
+    Merge branch 'main' into feature/data-sirisha
+
+[33mcommit 431ccd17debb2e127813b197eecfc0481600702f[m
+Merge: d4e6c07 5fca996
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Sat Nov 7 20:52:06 2026 +0530
+
+    Merge pull request #6 from AI-LLM-RAG-Education/feature/data-yasaswini
+    
+    M1.1: Education Database Schema Design and Validation
+
+[33mcommit d4e6c0710bdd62ed2dc03d84277effa6c386653f[m
+Merge: b19ac1f e102197
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Sat Nov 7 13:37:24 2026 +0530
+
+    Merge pull request #9 from AI-LLM-RAG-Education/feature/data-harika
+    
+    feat(M1): labelled query dataset, router evaluation and improved router prompt
+
+[33mcommit e10219710d1f97e96ea594381a714c70f4be7e3a[m[33m ([m[1;31morigin/feature/data-harika[m[33m)[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Sat Nov 7 13:22:36 2026 +0530
+
+    feat(router): broaden prompt, add fallback warnings; keep v1 for baseline
+
+[33mcommit 25bc0aaec73a0da3102b7673bbab17a8128d3f8c[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Sat Nov 7 13:20:00 2026 +0530
+
+    feat(M1): add labelled dataset, router evaluation and results
+
+[33mcommit e3b1eb09cb5cac02865ffd2d7df772b89ac1eb6b[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Sat Nov 7 10:47:15 2026 +0530
+
+    docs(M1): add labelling protocol and evaluation plan
+
+[33mcommit 32441305e86eef95652b0b02143c26bcc818a914[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Sat Nov 7 10:47:15 2026 +0530
+
+    test(M1): add dataset validation and router evaluation
+
+[33mcommit 34b4dbf4d36f02135dfd7e88b140f2e7f1e0983b[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Sat Nov 7 10:47:14 2026 +0530
+
+    feat(M1): add 400 labelled queries and dev/test split
+
+[33mcommit 6a748204fd78a305d7c1dde37c3768d5b2bcbd3c[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Sat Nov 7 10:47:14 2026 +0530
+
+    docs(M1): add synthetic academic regulations
+
+[33mcommit 8771354fcdfb7e77b466fd0634d88881a94d0888[m
+Author: Pikkili Harika <pikkiliharika387@gmail.com>
+Date:   Sat Nov 7 10:47:14 2026 +0530
+
+    feat(M1): add education schema and Faker data generator
+
+[33mcommit 2e5696923c76d11fb93da2cc314020108f4924d5[m
+Author: sirishayenuganti <sirishachowdary41@gmail.com>
+Date:   Sat Nov 7 00:15:51 2026 +0530
+
+    M1: add schema, synthetic data generator, README and relationship tests
+
+[33mcommit 5fca99695a5b7bb5e23d480eda9c5c943a6dfb4a[m
+Author: Yasaswini Tadikonda <yasaswinitadikonda@gmail.com>
+Date:   Fri Nov 6 22:29:12 2026 +0530
+
+    Add M1.1 database schema documentation
+
+[33mcommit a844f95da2bf2f8ad474e195a8fb87dd2c58ebb1[m
+Author: Yasaswini Tadikonda <yasaswinitadikonda@gmail.com>
+Date:   Fri Nov 6 22:27:28 2026 +0530
+
+    Complete M1.1 database schema design and testing
+
+[33mcommit b19ac1fc12855d92b7d1979930116cfa81c1f059[m[33m ([m[1;31morigin/feature/data-suresh[m[33m, [m[1;31morigin/feature/data-bavadeep[m[33m)[m
+Merge: 8602ea5 ee724c1
+Author: Yasaswini Tadikonda <yasaswinitadikonda@gmail.com>
+Date:   Mon Sep 21 11:12:26 2026 +0530
+
+    project implementation
+
+[33mcommit 8602ea518524a4ee4b89c5815fbd86802a76e665[m
+Author: Yasaswini Tadikonda <yasaswinitadikonda@gmail.com>
+Date:   Mon Sep 21 11:07:59 2026 +0530
+
+    Add initial project implementation
+
+[33mcommit ee724c16348ca21105a5032316f36c1f0a5c087c[m
+Author: YasaswiniTadikonda <yasaswinitadikonda@gmail.com>
+Date:   Mon Sep 21 10:36:51 2026 +0530
+
+    Add project README
+
+[33mcommit c1af27ed744ceab540266423fc44861e0056bdd6[m
+Author: YasaswiniTadikonda <yasaswinitadikonda@gmail.com>
+Date:   Mon Sep 21 09:28:17 2026 +0530
+
+    Initial commit

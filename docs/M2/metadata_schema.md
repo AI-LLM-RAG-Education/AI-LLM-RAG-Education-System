@@ -17,7 +17,7 @@ Every standardized record contains these required knowledge-base fields:
 
 | Key | Meaning |
 | --- | --- |
-| `course` | Course name from the manifest, or `null` when unknown |
+| `course` | Course name from the manifest, or `null` when no unique manifest match supplies it |
 | `unit` | Most recent explicitly typed unit/chapter/module heading, or `null` |
 | `document` | Document filename; this must be non-empty text |
 | `page` | 1-based page number, list of page numbers, or `null` |
@@ -25,10 +25,12 @@ Every standardized record contains these required knowledge-base fields:
 
 **Required means the key must exist, not that every value must be non-null.**
 `course`, `unit`, and `page` may legitimately be `null`; the normalizer does
-not invent values when a parser or manifest cannot establish them. `document`
-must be a non-empty filename and `content` must be a non-empty string. An
-empty table is represented as JSON containing empty `columns` and `rows`, so
-the table element remains valid rather than becoming an empty record.
+not invent values when a parser or manifest cannot establish them. A manifest
+row must provide a non-empty course value. If no manifest entry can be matched,
+the normalized course remains `null` and metadata validation reports it as
+unknown. Matching a manifest row with a blank course raises a validation
+error. `document` must be a non-empty filename and `content` must be
+meaningful non-empty content.
 
 The normalized record also contains traceability fields:
 
@@ -58,9 +60,10 @@ optional and defaults to `documents/document_manifest.csv`.
 
 Docling and PyMuPDF expect a mapping with an ordered `elements` list. Elements
 may contain a type, text, page number(s), and table rows/columns. PyMuPDF's
-current parser labels extracted text as `Paragraph`; unit detection does not
-reclassify paragraph strings. If an adapter emits explicit heading types,
-those headings are recognized.
+current parser labels extracted text as `Paragraph` and does not provide
+heading types or hierarchy. Unit detection does not reclassify its paragraph
+strings. Docling section headers are emitted as `Heading` elements with their
+text, page provenance, and `docling_level`.
 
 Unstructured accepts either `{"elements": [...]}` or the ordered element
 sequence returned by a partition function. Element mappings and element
@@ -98,17 +101,21 @@ returned records to `write_jsonl()`.
 ## Unit-heading detection
 
 Only explicitly typed heading elements can establish or change unit context.
-Recognized types include `Heading`, Docling `section_header`, Unstructured
-`Title`, and elements explicitly marked with `is_heading: true`. Heading text
-must begin with a supported label, such as `Unit 1`, `UNIT-I`,
-`Unit I – Introduction`, `Chapter 1`, or `Module 1`. Arabic and Roman numeral
-labels are retained (`Unit 1`, `Unit I`).
+The normalizer recognizes heading signals in type, element type, category, or
+label fields (including those nested in parser metadata), and an explicit
+`is_heading: true` flag. Supported parser types include Docling's normalized
+`Heading`/`section_header` and Unstructured `Title`/heading categories.
+Heading text must begin with a supported label, such as `Unit 1`, `UNIT 1`,
+`UNIT-I`, `Unit I – Introduction`, `Unit 2: Data Structures`, `Chapter 1`, or
+`Module 1`. Arabic and Roman numeral labels are normalized (`Unit 1`,
+`Unit I`) while the original heading text remains in `content`.
 
 A heading updates the context for subsequent elements until another supported
-heading appears. Ordinary `Paragraph`, `Text`, or `NarrativeText` content is
-never scanned for unit mentions. If no typed heading establishes a value,
-`unit` remains `null`. The current PyMuPDF parser does not identify headings
-and emits paragraphs, so those paragraphs do not establish unit context.
+unit/chapter/module heading appears. Ordinary `Paragraph`, `Text`, or
+`NarrativeText` content is never scanned for unit mentions. If no typed
+heading establishes a value, `unit` remains `null`. Context starts unset for
+each document. The current PyMuPDF parser does not identify headings and emits
+paragraphs, so those paragraphs do not establish unit context.
 
 ## Table preservation
 
@@ -119,14 +126,17 @@ empty. HTML tables are read from element HTML or Unstructured
 `rows`. Parser-specific table objects, `table_data`, `rows`, `cells`, and
 `columns` are also accepted.
 
-When a table has no readable text or cells, it is retained as:
+Tables without rows, columns, or non-empty text are represented as:
 
 ```json
 {"columns":[],"rows":[]}
 ```
 
-Plain table text that cannot be parsed into cells remains available as a `text`
-member in the table JSON rather than being discarded.
+That representation is not considered a valid knowledge-base record:
+`validate_metadata()` rejects it, and `write_jsonl()` will not write it.
+Structured rows/cells remain valid even if the table's separate text field is
+empty. Plain table text that cannot be parsed into cells remains available as
+a `text` member in the table JSON rather than being discarded.
 
 ## Normalized JSON examples
 
@@ -149,12 +159,23 @@ consistent JSONL object regardless of parser.
 ## Manifest validation
 
 `validate_documents(manifest_path)` returns a list of human-readable errors.
-It checks for a missing manifest, mandatory columns, duplicate column names,
-empty required values, duplicate document IDs and paths, duplicate filenames
-that make filename fallback ambiguous, invalid filenames, filename/source-path
-mismatches, unsupported extensions, `file_type` mismatches, malformed rows,
-and unreadable source documents. Messages identify the row and relevant
-column/document ID wherever applicable.
+Manifest column names are trimmed and case-folded before required-column
+checks. Duplicate names after normalization (for example `Course`, `course`,
+and `COURSE`) are errors; conflicting columns are not discarded. The manifest
+requires non-empty values for `document_id`, `filename`, `course`,
+`document_type`, `source_path`, and `file_type`.
+
+Relative source paths are resolved from the project root before duplicate
+checks. Repeated references to the same resolved file are errors; documents
+with the same filename at different paths are allowed. Exact paths are
+preferred during metadata lookup. A filename-only fallback is allowed only
+when the filename is unique; ambiguous matches raise `ValueError`.
+
+The validator also checks for a missing manifest, duplicate document IDs,
+invalid filenames, filename/source-path mismatches, unsupported extensions,
+`file_type` mismatches, malformed rows, and unreadable source documents.
+Messages identify the row and relevant column/document ID wherever
+applicable.
 
 `load_manifest()` raises a clear `FileNotFoundError` for a missing manifest and
 a `ValueError` for a missing header/required lookup columns or duplicate
@@ -168,7 +189,12 @@ fallback is allowed only for a unique filename; ambiguous matches raise
   missing parser/source trace values are errors from `validate_metadata()`.
 - `course`, `unit`, `page`, and `document_id` may be `null`; unknown values are
   reported as warnings and remain `null`.
-- Pages must be positive integers or lists of positive integers.
+- Page lists accept positive integers and numeric strings, normalizing the
+  strings to integers. Empty and null page lists normalize to `null`; invalid
+  or non-positive values raise `ValueError`.
+- Empty tables without structured data or non-empty text are validation
+  errors. Structured table rows/columns are retained even when `text` is
+  empty.
 - `write_jsonl()` validates every record before opening the destination. It
   raises `MetadataValidationError` with record-numbered errors rather than
   writing a partial JSONL file.
@@ -177,6 +203,10 @@ fallback is allowed only for a unique filename; ambiguous matches raise
   the failure as an empty successful result.
 - Manifest validation does not choose between duplicate IDs or ambiguous
   filenames.
+
+The M2 tests cover manifest header normalization and path identity, required
+metadata, page normalization, structured and empty tables, parser adapters,
+heading types/unit context, and JSONL validation.
 
 ## Integration handoff
 

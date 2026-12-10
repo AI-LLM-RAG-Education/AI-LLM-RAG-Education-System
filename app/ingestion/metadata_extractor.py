@@ -5,7 +5,7 @@ import os
 import re
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Mapping, Optional, Union
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -40,17 +40,54 @@ def _clean(value: Optional[str]) -> Optional[str]:
     return value or None
 
 
+def normalize_manifest_headers(
+    fieldnames: Sequence[Optional[str]],
+) -> Tuple[List[str], List[str], List[int]]:
+    """Normalize manifest headers and report duplicate or blank columns."""
+    normalized = [(name or "").strip().casefold() for name in fieldnames]
+    counts = Counter(normalized)
+    duplicates = sorted(
+        name for name, count in counts.items() if name and count > 1
+    )
+    blank_positions = [
+        index + 1 for index, name in enumerate(normalized) if not name
+    ]
+    return normalized, duplicates, blank_positions
+
+
+def _normalized_element_type(value: object) -> str:
+    return (
+        str(value)
+        .strip()
+        .casefold()
+        .replace(" ", "")
+        .replace("_", "")
+        .replace("-", "")
+    )
+
+
 def extract_unit_from_heading(
     element: Mapping[str, object], content: str
 ) -> Optional[str]:
     """Return a unit/chapter/module label only for explicitly typed headings."""
-    element_type = str(
-        element.get("type")
-        or element.get("element_type")
-        or element.get("category")
-        or ""
-    ).casefold().replace(" ", "").replace("_", "").replace("-", "")
-    is_heading = element_type in HEADING_TYPES or element.get("is_heading") is True
+    metadata = element.get("metadata")
+    heading_types = [
+        element.get(key)
+        for key in ("type", "element_type", "category", "label")
+    ]
+    if isinstance(metadata, Mapping):
+        heading_types.extend(
+            metadata.get(key)
+            for key in ("type", "element_type", "category", "label")
+        )
+    is_heading = any(
+        _normalized_element_type(value) in HEADING_TYPES
+        for value in heading_types
+        if value is not None
+    )
+    is_heading = is_heading or element.get("is_heading") is True
+    if isinstance(metadata, Mapping):
+        is_heading = is_heading or metadata.get("is_heading") is True
     if not is_heading:
         return None
 
@@ -82,20 +119,23 @@ def load_manifest(
             if not reader.fieldnames:
                 raise ValueError("Document manifest has no header")
 
-            header_counts = Counter(
-                (name or "").strip().casefold() for name in reader.fieldnames
-            )
-            duplicates = sorted(
-                name for name, count in header_counts.items() if name and count > 1
+            normalized_headers, duplicates, blank_positions = (
+                normalize_manifest_headers(reader.fieldnames)
             )
             if duplicates:
                 raise ValueError(
-                    "Document manifest has duplicate columns: {}".format(
+                    "Document manifest has duplicate normalized columns: {}".format(
                         ", ".join(duplicates)
                     )
                 )
+            if blank_positions:
+                raise ValueError(
+                    "Document manifest has empty column name(s) at position(s): "
+                    + ", ".join(str(position) for position in blank_positions)
+                )
 
-            missing_columns = required_columns - set(reader.fieldnames)
+            reader.fieldnames = normalized_headers
+            missing_columns = required_columns - set(normalized_headers)
             if missing_columns:
                 raise ValueError(
                     "Document manifest is missing columns: {}".format(
@@ -116,7 +156,7 @@ def _canonical_path(value: str, project_root: Path) -> str:
     path = Path(value)
     if not path.is_absolute():
         path = project_root / path
-    return os.path.normcase(str(path.resolve())).casefold()
+    return os.path.normcase(str(path.resolve()))
 
 
 def extract_document_metadata(
@@ -169,9 +209,17 @@ def extract_document_metadata(
             "source_path": supplied_path or None,
         }
 
+    course = _clean(match.get("course"))
+    if course is None:
+        raise ValueError(
+            "Manifest entry for {} is missing required course metadata".format(
+                supplied_path
+            )
+        )
+
     return {
         "document_id": _clean(match.get("document_id")),
-        "course": _clean(match.get("course")),
+        "course": course,
         "document": _clean(match.get("filename")) or supplied_name or None,
         "source_path": _clean(match.get("source_path")) or supplied_path or None,
     }
