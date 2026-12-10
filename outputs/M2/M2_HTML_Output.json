@@ -1,0 +1,2741 @@
+[
+    {
+        "document_name": "Chroma - open-source search infrastructure for AI.html",
+        "document_title": "Chroma - open-source search infrastructure for AI",
+        "parser": "unstructured",
+        "elements": [
+            {
+                "type": "Paragraph",
+                "text": "Chroma is joining ReplitRead the announcement →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Open-source search infrastructure for AI",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Fast, serverless, and scalable infrastructure supporting vector, full-text, regex, and metadata search. Built on object storage and trusted by millions of developers. Open-source Apache 2.0.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Or, get started locally.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Read case study →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Read case study →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "AI App",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Ask a question",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "knowledge_base - 1,277,467 records",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "awaiting query input",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "15M+ monthly downloads",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Apache 2.0 27k Github stars",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Low latency search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Fast queries over billions of multi-tenant indexes.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Up to 10x cheaper",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Built on object storage with automatic data tiering.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "No engineering ops",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Scales with your data and traffic. SOC 2 Type II.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Features",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Sparse vector search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Lexical search (BM25, SPLADE)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Vector search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Semantic similarity search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Full-text search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Trigram and regex search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Metadata search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Filtering and faceted search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Forking",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Dataset versioning, A/B testing, and roll-outs",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "CLI",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Command-line tools for development",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "// configure client and collection for sparse embeddings (BM25, SPLADE)\n\n// Add documents with sparse embeddings (BM25)\nawait collection.add({\n  ids: [\"id1\", \"id2\"],\n  documents: [\"Document about databases\", \"ML tutorial\"]\n})\n\n// Query with sparse vector\nconst sparseRank = Knn({ query: \"ML\", key: \"sparse_embedding\" });\n\n// Build and execute search\nconst search = new Search()\n  .rank(sparseRank)\n  .limit(10)\n  .select(K.DOCUMENT, K.SCORE);\n\nconst results = await collection.search(search);",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Terminal Output",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "$ node sparse-search.js\nConnecting to Chroma...\n✓ Connected successfully\nCreating collection 'my_collection'...\n✓ Collection created\n\nAdding documents with sparse embeddings (BM25)...\n✓ Added 2 documents\n\nQuerying with sparse vector...\n✓ Query completed in 18ms\n\nResults (ranked by BM25 score):\n[\n  {\n    id: \"id1\",\n    document: \"Document about databases\",\n    score: 0.87,\n    metadata: {}\n  },\n  {\n    id: \"id2\",\n    document: \"ML tutorial\",\n    score: 0.45,\n    metadata: {}\n  }\n]",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Performance",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Fast search over billions of multi-tenant indexes",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma's indexes are built and optimized for object-storage offering unparalleled cost and performance. State-of-the-art vector, full-text, and regex search.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Latency",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Query Latency",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "@384 dim at 100k vectors",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Warm",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Cold",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "p50",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "20ms",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "650ms",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "p90",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "27ms",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "1.2s",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "p99",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "57ms",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "1.5s",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Contact us to run a POC for your specific workload. Dedicated clusters can be scaled to your specific requirements.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Technical specs",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Write throughput (per collection)30 MB/s (2000+ QPS)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Concurrent reads (per collection)10 (200+ QPS)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Collections per database1M",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Records per collection5M",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Recall90-100%",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Zero-ops infra",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "┌───────────────────────────────┐\n│ Query Layer                   │\n│   Fast memory cache (hot)     │\n│   SSD cache (warm)            │\n└───────────────────────────────┘\n\n↕ Intelligent tiering\n\n┌───────────────────────────────┐\n│ Storage Layer                 │\n│   S3 / GCS (cold)             │\n│     • All vectors             │\n│     • All metadata            │\n│     • All indexes             │\n└───────────────────────────────┘",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Unlike legacy search systems, Chroma is a database you'll want to be on-call for.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "✓Auto-scales with usage",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "✓No manual tuning",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "✓Serverless pricing",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma takes full advantage of object storage with automatic query-aware data tiering and caching.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "✓Vectors are large: 1GB text → 15GB of vectors",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "✓Memory is expensive: $5/GB/mo",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "✓Object storage is not: $0.02/GB/mo",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Enterprise",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma brings the security, compliance, education and operational model enterprises need with our Apache 2.0 architecture.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Multi-cloud/multi-region replication and point-in-time-recovery ensure a resilient and scalable search system with the same 0-ops story as Cloud.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Contact us",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Hidden",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Code",
+                "text": "▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓\n ▓░                                         ░▓\n ▓░  ┌──────────── YOUR VPC ─────────────┐  ░▓\n ▓░  │                                   │  ░▓\n ▓░  │   █ DATA PLANE █                  │  ░▓\n ▓░  │                                   │  ░▓\n ▓░  │   Your data, your cloud           │  ░▓\n ▓░  │                                   │  ░▓\n ▓░  │                                   │  ░▓\n ▓░  └───────────────────────────────────┘  ░▓\n ▓░                    │                    ░▓\n ▓░                    │                    ░▓\n ▓░                    ▼                    ░▓\n ▓░  ═════════════════════════════════════  ░▓\n ▓░  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  ░▓\n ▓░                                         ░▓\n ▓░  ┌────────── CHROMA VPC ─────────────┐  ░▓\n ▓░  │                                   │  ░▓\n ▓░  │   █ CONTROL PLANE █               │  ░▓\n ▓░  │                                   │  ░▓\n ▓░  │   Managed by Chroma               │  ░▓\n ▓░  │   Monitoring, backups, ops        │  ░▓\n ▓░  │                                   │  ░▓\n ▓░  └───────────────────────────────────┘  ░▓\n ▓░                                         ░▓\n ▓░  ✓ Single-tenant clusters               ░▓\n ▓░  ✓ Multi-region replication             ░▓\n ▓░  ✓ 0-ops management                     ░▓\n ▓░                                         ░▓\n ▓░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▓\n ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "[▶] Videos",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Deep dive: Using Reranking to improve search results",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "15:23",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma Context-1",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "13:20",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Lexical Search in Chroma",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "4:41",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Schema() and Search() APIs",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "9:02",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Context Engineering Episode 3 - Lance Martin - LangChain",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "1:02:36",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Beyond The Embedding: Vector Indexing",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "11:26",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Long live Context Engineering",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "57:00",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Context Rot",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "7:55",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Context Engineering: The Outer Loop",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "23:43",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Context Engineering for Engineers",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "11:16",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Reliability at Scale",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "26:30",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Context Engineering with DSPy",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "12:46",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "See more",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Visit our YouTube channel →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "[●] Open source community",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Open-source databases give your team the control and flexibility to build exactly what you need. No licensing limits, no vendor lock-in, just reliable performance backed by a large community.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Github →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma has over 26k GitHub stars and is used in over 90k other open-source codebases on GitHub. It is downloaded over 11M times a month.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Discord →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Join the Discord to see what people are building!",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Social →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Find the greater community on X and YouTube.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Run Chroma OSS →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Run Chroma on your own infrastructure with our open-source deployment guides.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "[◆] Support",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Open-source →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Join our 10K person strong Discord community to get fast and expert help from the open-source community.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "All plans →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Helpful support direct from engineers on the Chroma team",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Pro plan →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Direct Slack communication for fast support and help designing and iterating your search system.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Enterprise plan →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Customized SLAs ensure your team gets 24/7 assistance.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "[▲] Research",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Our research spans both basic and applied research for search, retrieval, agents, and context engineering.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Context-1",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Training a self-editing search agent.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Context Rot",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "How increasing input tokens impacts LLM performance.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Generative Benchmarking",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "New methods for evaluating retrieval systems.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chunking Strategies",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Evaluating chunking strategies in retrieval for AI.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Embedding Adapters",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Lightweight transforms to boost embedding accuracy.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "[■] Updates",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma's project is rapidly improving. Here are the latest updates.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma Cloud Sync",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Serverless data ingestion for Chroma Cloud.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Mar 2026",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Metadata Arrays",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Store arrays of strings, numbers, and booleans in metadata.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Feb 2026",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Indexing Status",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Monitor real-time indexing progress of your collections.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Jan 2026",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Read Level",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Control read consistency with index-only or full read modes.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Jan 2026",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Private Networking",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Secure connectivity with AWS PrivateLink support.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Jan 2026",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "GroupBy",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Group and aggregate search results by metadata keys.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Jan 2026",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Customer-Managed Encryption Keys",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Encrypt your data with your own encryption keys.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Dec 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma Web Sync",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Automatically crawl, scrape, chunk and embed web pages.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Nov 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Sparse Vector Search",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "First class support for BM25 and SPLADE vectors.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Oct 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Introducing Chroma Sync",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Automatically chunk, embed, and index GitHub repos.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Oct 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "wal3: Chroma's Write-Ahead Log",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "A Write-Ahead Log for Chroma, Built on Object Storage",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Sep 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Collection Forking",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Fast duplication of collections with copy-on-write.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Aug 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Introducing Chroma Cloud",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Chroma Cloud is now generally available.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Aug 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Designing a query execution engine",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "A push-based, morsel-driven execution engine in Rust.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Aug 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "70% Data Throughput Increase",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Performance boost using base64 vector encoding.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Jul 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Regex Search Support",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Search using regular expressions with new operators.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Jun 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "JavaScript Client V3",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Complete rewrite with reduced bundle size.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Jun 2025",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "We’re looking for curious people who are dedicated to becoming world-class at their craft to join our team.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Get started",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Get up and running in 30 seconds or less with $5 in free credits.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Quick Start",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "PythonPython getting started docs →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "pip install chromadb",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "JavaScript / TypeScriptJavaScript / TypeScript getting started docs →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "npm install chromadb",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "View full documentation →",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "© 2026",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Product",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "DatabaseSyncEnterpriseDocsStatusContact",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Follow",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "GitHubXYouTube",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Company",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "AboutChangelogCareers",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Legal",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "PrivacyTermsSecurityDPA",
+                "page_number": [],
+                "docling_level": 0
+            }
+        ]
+    },
+    {
+        "document_name": "FastAPI - FastAPI.html",
+        "document_title": "FastAPI - FastAPI",
+        "parser": "unstructured",
+        "elements": [
+            {
+                "type": "Heading",
+                "text": "FastAPI¶",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Documentation: https://fastapi.tiangolo.com",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Source Code: https://github.com/fastapi/fastapi",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "FastAPI is a modern, fast (high-performance), web framework for building APIs with Python based on standard Python type hints.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "The key features are:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "Fast: Very high performance, on par with NodeJS and Go (thanks to Starlette and Pydantic). One of the fastest Python frameworks available.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Fast to code: Increase the speed to develop features by about 200% to 300%. *",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Fewer bugs: Reduce about 40% of human (developer) induced errors. *",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Intuitive: Great editor support. Completion everywhere. Less time debugging.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Easy: Designed to be easy to use and learn. Less time reading docs.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Short: Minimize code duplication. Multiple features from each parameter declaration. Fewer bugs.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Robust: Get production-ready code. With automatic interactive documentation.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Standards-based: Based on (and fully compatible with) the open standards for APIs: OpenAPI (previously known as Swagger) and JSON Schema.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "estimation based on tests conducted by an internal development team, building production applications.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Sponsors¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "Keystone Sponsor¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Heading",
+                "text": "Gold Sponsors¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Heading",
+                "text": "Silver Sponsors¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "Other sponsors",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Opinions¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "\"I'm using FastAPI a ton these days. I'm actually planning to use it for all of my team's ML services at Microsoft. Some of them are getting integrated into the core Windows product and some Office products.\"",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "— Kabir Khan, Microsoft (ref)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "\"We adopted the FastAPI library to spawn a REST server that can be queried to obtain predictions.\" [for Ludwig]",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "— Piero Molino, Yaroslav Dudin, Sai Sumanth Miryala, Uber (ref)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "\"Netflix is pleased to announce the open-source release of our crisis management orchestration framework: Dispatch!\" [built with FastAPI]",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "— Kevin Glisson, Marc Vilanova, Forest Monsen, Netflix (ref)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "\"If anyone is looking to build a production Python API, I would highly recommend FastAPI. It is beautifully designed, simple to use and highly scalable — it has become a key component in our API-first development strategy.\"",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "— Deon Pillsbury, Cisco (ref)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "\"[...] I'm using FastAPI a ton these days. [...] I'm actually planning to use it for all of my team's ML services at Microsoft. Some of them are getting integrated into the core Windows product and some Office products.\"",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Kabir Khan - Microsoft (ref)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "\"We adopted the FastAPI library to spawn a REST server that can be queried to obtain predictions. [for Ludwig]\"",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Piero Molino, Yaroslav Dudin, and Sai Sumanth Miryala - Uber (ref)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "\"Netflix is pleased to announce the open-source release of our crisis management orchestration framework: Dispatch! [built with FastAPI]\"",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Kevin Glisson, Marc Vilanova, Forest Monsen - Netflix (ref)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "\"If anyone is looking to build a production Python API, I would highly recommend FastAPI. It is beautifully designed, simple to use and highly scalable, it has become a key component in our API first development strategy and is driving many automations and services such as our Virtual TAC Engineer.\"",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Deon Pillsbury - Cisco (ref)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "FastAPI mini documentary¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "There's a FastAPI mini documentary released at the end of 2025, you can watch it online:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Typer, the FastAPI of CLIs¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "If you are building a CLI app to be used in the terminal instead of a web API, check out Typer.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Typer is FastAPI's little sibling. And it's intended to be the FastAPI of CLIs. ⌨️ 🚀",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Requirements¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "FastAPI stands on the shoulders of giants:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "Starlette for the web parts.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Pydantic for the data parts.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "Installation¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "First, install uv, and then add FastAPI to your project:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "$ uv add \"fastapi[standard]\"\n\n---> 100%",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Note: Make sure you put \"fastapi[standard]\" in quotes to ensure it works in all terminals.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "If you prefer to use pip, install fastapi[standard] inside a virtual environment. See the installation guide for the alternative steps.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Example¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "Create it¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "Create a file main.py with:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/\")\ndef read_root():\n    return {\"Hello\": \"World\"}\n\n\n@app.get(\"/items/{item_id}\")\ndef read_item(item_id: int, q: str | None = None):\n    return {\"item_id\": item_id, \"q\": q}",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Run it¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "Run the server with:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "$ uv run fastapi dev\n\n ╭────────── FastAPI CLI - Development mode ───────────╮\n │                                                     │\n │  Serving at: http://127.0.0.1:8000                  │\n │                                                     │\n │  API docs: http://127.0.0.1:8000/docs               │\n │                                                     │\n │  Running in development mode, for production use:   │\n │                                                     │\n │  fastapi run                                        │\n │                                                     │\n ╰─────────────────────────────────────────────────────╯\n\nINFO:     Will watch for changes in these directories: ['/home/user/code/awesomeapp']\nINFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process [2248755] using WatchFiles\nINFO:     Started server process [2248757]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Check it¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "Open your browser at http://127.0.0.1:8000/items/5?q=somequery.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "You will see the JSON response as:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "{\"item_id\": 5, \"q\": \"somequery\"}",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "You already created an API that:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "Receives HTTP requests in the paths / and /items/{item_id}.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Both paths take GET operations (also known as HTTP methods).",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "The path /items/{item_id} has a path parameter item_id that should be an int.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "The path /items/{item_id} has an optional str query parameter q.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "Interactive API docs¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "Now go to http://127.0.0.1:8000/docs.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "You will see the automatic interactive API documentation (provided by Swagger UI):",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Alternative API docs¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "And now, go to http://127.0.0.1:8000/redoc.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "You will see the alternative automatic documentation (provided by ReDoc):",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Example upgrade¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Now modify the file main.py to receive a body from a PUT request.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Declare the body using standard Python types, thanks to Pydantic.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass Item(BaseModel):\n    name: str\n    price: float\n    is_offer: bool | None = None\n\n\n@app.get(\"/\")\ndef read_root():\n    return {\"Hello\": \"World\"}\n\n\n@app.get(\"/items/{item_id}\")\ndef read_item(item_id: int, q: str | None = None):\n    return {\"item_id\": item_id, \"q\": q}\n\n\n@app.put(\"/items/{item_id}\")\ndef update_item(item_id: int, item: Item):\n    return {\"item_name\": item.name, \"item_id\": item_id}",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "The fastapi dev server should reload automatically.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Interactive API docs upgrade¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "Now go to http://127.0.0.1:8000/docs.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "The interactive API documentation will be automatically updated, including the new body:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Click on the button \"Try it out\", it allows you to fill the parameters and directly interact with the API:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Then click on the \"Execute\" button, the user interface will communicate with your API, send the parameters, get the results and show them on the screen:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "Alternative API docs upgrade¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "And now, go to http://127.0.0.1:8000/redoc.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "The alternative documentation will also reflect the new query parameter and body:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "Recap¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "In summary, you declare once the types of parameters, body, etc. as function parameters.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "You do that with standard modern Python types.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "You don't have to learn a new syntax, the methods or classes of a specific library, etc.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Just standard Python.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "For example, for an int:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "item_id: int",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "or for a more complex Item model:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "item: Item",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "...and with that single declaration you get:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "Editor support, including:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Completion.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Type checks.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Validation of data:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Automatic and clear errors when the data is invalid.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Validation even for deeply nested JSON objects.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Conversion of input data: coming from the network to Python data and types. Reading from:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "JSON.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Path parameters.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Query parameters.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Cookies.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Headers.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Forms.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Files.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Conversion of output data: converting from Python data and types to network data (as JSON):",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Convert Python types (str, int, float, bool, list, etc).",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "datetime objects.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "UUID objects.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Database models.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "...and many more.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Automatic interactive API documentation, including 2 alternative user interfaces:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Swagger UI.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "ReDoc.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "Coming back to the previous code example, FastAPI will:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "Validate that there is an item_id in the path for GET and PUT requests.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Validate that the item_id is of type int for GET and PUT requests.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "If it is not, the client will see a useful, clear error.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Check if there is an optional query parameter named q (as in http://127.0.0.1:8000/items/foo?q=somequery) for GET requests.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "As the q parameter is declared with = None, it is optional.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Without the None it would be required (as is the body in the case with PUT).",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "For PUT requests to /items/{item_id}, read the body as JSON:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Check that it has a required attribute name that should be a str.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Check that it has a required attribute price that has to be a float.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Check that it has an optional attribute is_offer, that should be a bool, if present.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "All this would also work for deeply nested JSON objects.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Convert from and to JSON automatically.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Document everything with OpenAPI, that can be used by:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Interactive documentation systems.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Automatic client code generation systems, for many languages.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Provide 2 interactive documentation web interfaces directly.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "We just scratched the surface, but you already get the idea of how it all works.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Try changing the line with:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "return {\"item_name\": item.name, \"item_id\": item_id}",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "...from:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "... \"item_name\": item.name ...",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "...to:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "... \"item_price\": item.price ...",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "...and see how your editor will auto-complete the attributes and know their types:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "For a more complete example including more features, see the Tutorial - User Guide.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Spoiler alert: the tutorial - user guide includes:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "Declaration of parameters from other different places such as: headers, cookies, form fields and files.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "How to set validation constraints such as maximum_length or regex.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "A very powerful and easy to use Dependency Injection system.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Security and authentication, including support for OAuth2 with JWT tokens and HTTP Basic auth.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "More advanced (but equally easy) techniques for declaring deeply nested JSON models (thanks to Pydantic).",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "GraphQL integration with Strawberry and other libraries.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "Many extra features (thanks to Starlette) such as:",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "WebSockets",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "extremely easy tests based on HTTPX and pytest",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "CORS",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "Cookie Sessions",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "ListItem",
+                "text": "...and more.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Heading",
+                "text": "Deploy your app (optional)¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "You can optionally deploy your FastAPI app to FastAPI Cloud with a single command. 🚀",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Code",
+                "text": "$ uv run fastapi deploy\n\nDeploying to FastAPI Cloud...\n\n✅ Deployment successful!\n\n🐔 Ready the chicken! Your app is ready at https://myapp.fastapicloud.dev",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "The CLI will automatically detect your FastAPI application and deploy it to the cloud. If you are not logged in, your browser will open to complete the authentication process.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "That's it! Now you can access your app at that URL. ✨",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "About FastAPI Cloud¶",
+                "page_number": [],
+                "docling_level": 3
+            },
+            {
+                "type": "Paragraph",
+                "text": "FastAPI Cloud is built by the same author and team behind FastAPI.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "It streamlines the process of building, deploying, and accessing an API with minimal effort.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "It brings the same developer experience of building apps with FastAPI to deploying them to the cloud. 🎉",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "FastAPI Cloud is the primary sponsor and funding provider for the FastAPI and friends open source projects. ✨",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Deploy to other cloud providers¶",
+                "page_number": [],
+                "docling_level": 3
+            },
+            {
+                "type": "Paragraph",
+                "text": "FastAPI is open source and based on standards. You can deploy FastAPI apps to any cloud provider you choose.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Follow your cloud provider's guides to deploy FastAPI apps with them. 🤓",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Performance¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Independent TechEmpower benchmarks show FastAPI applications running under Uvicorn as one of the fastest Python frameworks available, only below Starlette and Uvicorn themselves (used internally by FastAPI). (*)",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "To understand more about it, see the section Benchmarks.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Dependencies¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "FastAPI depends on Pydantic and Starlette.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "standard Dependencies¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "When you install FastAPI with uv add \"fastapi[standard]\" it comes with the standard group of optional dependencies:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Used by Pydantic:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "email-validator - for email validation.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Used by Starlette:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "httpx2 (or httpx) - Used by the TestClient.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "jinja2 - Required if you want to use the default template configuration.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "python-multipart - Required if you want to support form \"parsing\", with request.form().",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Used by FastAPI:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "uvicorn - for the server that loads and serves your application. This includes uvicorn[standard], which includes some dependencies (e.g. uvloop) needed for high performance serving.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "fastapi-cli[standard] - to provide the fastapi command.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "This includes fastapi-cloud-cli, which allows you to deploy your FastAPI application to FastAPI Cloud.",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Heading",
+                "text": "Without standard Dependencies¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "If you don't want to include the standard optional dependencies, you can install with uv add fastapi instead of uv add \"fastapi[standard]\".",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Without fastapi-cloud-cli¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "If you want to install FastAPI with the standard dependencies but without the fastapi-cloud-cli, you can install with uv add \"fastapi[standard-no-fastapi-cloud-cli]\".",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Additional Optional Dependencies¶",
+                "page_number": [],
+                "docling_level": 2
+            },
+            {
+                "type": "Paragraph",
+                "text": "There are some additional dependencies you might want to install.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Additional optional Pydantic dependencies:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "pydantic-settings - for settings management.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "pydantic-extra-types - for extra types to be used with Pydantic.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Additional optional FastAPI dependencies:",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "ListItem",
+                "text": "orjson - Required if you want to use ORJSONResponse.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "ListItem",
+                "text": "ujson - Required if you want to use UJSONResponse.",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "License¶",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "This project is licensed under the terms of the MIT license.",
+                "page_number": [],
+                "docling_level": 0
+            }
+        ]
+    },
+    {
+        "document_name": "Home - Docs by LangChain.html",
+        "document_title": "Home - Docs by LangChain",
+        "parser": "unstructured",
+        "elements": [
+            {
+                "type": "Heading",
+                "text": "Documentation Index",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Fetch the complete documentation index at: /llms.txt",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Use this file to discover all available pages before exploring further.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Skip to main content",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "Docs by LangChain home page",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "StudioFleet",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "The open agent engineering ecosystem",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Paragraph",
+                "text": "LangChain provides open source, model-agnostic harnesses for building agents. LangSmith is the framework-agnostic platform for testing, deploying, monitoring, and improving your agents. Docs are organized into Agent Runtime, Agent Improvement, and Agent Governance.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Agent Runtime",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "No-code agents",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Build and run agents without code using LangSmith Fleet.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Build",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Build agents with Managed Deep Agents, Deep Agents, LangChain, and LangGraph.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Deploy",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Deploy and serve agents at scale.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Agent Improvement",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "Test",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Evaluate agents with datasets, evaluations, and prompt engineering.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Monitor",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Trace, debug, and observe agents in production.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Engine",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Get recommendations and fixes for your agent from production traces.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Agent Governance",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "LangSmith setup",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Hosting on Cloud, BYOC, or Self-hosted, account setup, and governance.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "LLM Gateway",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Route, control, and observe LLM traffic across providers.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Tool Gateway",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Govern agent tool calls with managed credentials, policies, and traces.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Agent Registry",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Register, organize, and govern every agent in one place, no matter where it is hosted.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Govern",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Manage users, access control, policies, and compliance across your organization.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Resources",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Heading",
+                "text": "LangChain Academy",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Take free courses on building and improving agents with LangSmith and open source frameworks.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Community forum",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Ask questions, share solutions, and discuss best practices.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Support portal",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Submit tickets and track support requests.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Sign up for LangSmith",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Start with LangSmith for free.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "LangSmith status",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "Real-time status of LangSmith services and APIs.",
+                "page_number": [],
+                "docling_level": 0
+            },
+            {
+                "type": "Heading",
+                "text": "Trust Center",
+                "page_number": [],
+                "docling_level": 1
+            },
+            {
+                "type": "Paragraph",
+                "text": "HIPAA, SOC 2 Type 2, and GDPR compliance details.",
+                "page_number": [],
+                "docling_level": 0
+            }
+        ]
+    },
+    {
+        "document_name": "VVIT University.html",
+        "document_title": "VVIT University",
+        "parser": "unstructured",
+        "elements": []
+    }
+]

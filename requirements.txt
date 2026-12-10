@@ -1,1 +1,4 @@
 pymupdf>=1.24
+unstructured
+beautifulsoup4
+pytest
