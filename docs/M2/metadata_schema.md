@@ -1,130 +1,203 @@
 # M2.3 Metadata Extraction and Normalization
 
-## Introduction
+## Purpose and boundary
 
-M2.3 adds document metadata to parser output so each knowledge-base record can
-be traced to its course, source document, and page. The implementation is in
-`app/ingestion/metadata_extractor.py` and `app/ingestion/normalizer.py`.
+The normalizer runs after a parser. It standardizes parser elements and adds
+document metadata; it does not parse source files, split retrieval chunks,
+create embeddings, or update the vector store.
 
-The normalizer runs after a parser. It does not parse files, split text into
-retrieval chunks, create embeddings, or update the vector store.
+The repository currently has Docling and PyMuPDF parser adapters. The
+normalization interface also accepts Baji's Unstructured HTML parser output.
+Parser-specific extraction stays in each parser; the normalizer only consumes
+its ordered element results.
 
-## Why Metadata Matters in RAG
+## Standardized records
 
-Metadata lets the later retrieval stage filter results by course and helps a
-student or reviewer trace an answer to its source document and page. It also
-keeps parser content attached to the document it came from. Missing values are
-kept unknown instead of being guessed.
+Every standardized record contains these required knowledge-base fields:
 
-## Architecture
+| Key | Meaning |
+| --- | --- |
+| `course` | Course name from the manifest, or `null` when unknown |
+| `unit` | Most recent explicitly typed unit/chapter/module heading, or `null` |
+| `document` | Document filename; this must be non-empty text |
+| `page` | 1-based page number, list of page numbers, or `null` |
+| `content` | Text for a parser element, or a JSON-encoded table representation |
 
-```mermaid
-flowchart LR
-    A[document_manifest.csv] --> C[Manifest lookup]
-    B[Docling or PyMuPDF output] --> D[Normalizer]
-    C --> D
-    D --> E[Standard records]
-    E --> F[Metadata validation]
-    F --> G[JSONL writer]
+**Required means the key must exist, not that every value must be non-null.**
+`course`, `unit`, and `page` may legitimately be `null`; the normalizer does
+not invent values when a parser or manifest cannot establish them. `document`
+must be a non-empty filename and `content` must be a non-empty string. An
+empty table is represented as JSON containing empty `columns` and `rows`, so
+the table element remains valid rather than becoming an empty record.
+
+The normalized record also contains traceability fields:
+
+| Key | Meaning |
+| --- | --- |
+| `document_id` | Manifest identifier, or `null` if there is no unique match |
+| `element_type` | Original parser element type, such as `Title` or `Table` |
+| `parser_name` | Parser label supplied in output, or its adapter name |
+| `source_path` | Manifest source path when matched; otherwise the supplied path |
+
+`document_id` may be `null`. `parser_name` and `source_path` must be non-empty.
+`element_type` is retained to distinguish headings, paragraphs, list items,
+and tables after normalization.
+
+## Parser and normalizer interface
+
+The Docling, PyMuPDF, and Unstructured adapters share the same call shape:
+
+```python
+normalize_docling_output(parsed_output, source_path, manifest_path)
+normalize_pymupdf_output(parsed_output, source_path, manifest_path)
+normalize_unstructured_output(parsed_output, source_path, manifest_path)
 ```
 
-The document manifest is the source of document-level identifiers and course
-names. The parsers remain unchanged. The pipeline owner can pass their result
-to the matching normalization function and then write the records as JSONL.
+`source_path` is the original source document path. `manifest_path` is
+optional and defaults to `documents/document_manifest.csv`.
 
-## Metadata Fields
+Docling and PyMuPDF expect a mapping with an ordered `elements` list. Elements
+may contain a type, text, page number(s), and table rows/columns. PyMuPDF's
+current parser labels extracted text as `Paragraph`; unit detection does not
+reclassify paragraph strings. If an adapter emits explicit heading types,
+those headings are recognized.
 
-| Field | Meaning | Source |
-| --- | --- | --- |
-| `document_id` | Stable manifest identifier, such as `D004` | Document manifest |
-| `course` | Course name, such as `IoT` | Document manifest |
-| `unit` | Explicit unit heading, such as `Unit 3` | Parser heading when available |
-| `document` | Source document filename | Manifest, then parser output |
-| `page` | 1-based page number, or a list when an element spans pages | Parser output |
-| `content` | Text or table content for this element | Parser output |
-| `parser_name` | Parser that produced the input | Parser result or adapter name |
-| `source_path` | Manifest path to the source document | Document manifest |
+Unstructured accepts either `{"elements": [...]}` or the ordered element
+sequence returned by a partition function. Element mappings and element
+objects with `to_dict()` (or ordinary type/text/metadata attributes) are
+accepted. The Unstructured category is kept in `element_type`; `Title` acts as
+a heading, `NarrativeText` and `Text` remain text elements, `ListItem` remains
+a list item, and `Table` remains a table. Page and filename information is read
+from the element's `metadata` when available (`page_number`, `filename`,
+`file_name`, or `text_as_html`).
 
-The four required metadata values are `course`, `unit`, `document`, and
-`page`. Their keys are present in every normalized record. Course, unit, and
-page may be `null` when the source does not establish a value. A missing
-document name is an error because the record cannot be usefully identified.
-`document_id` is an additional identifier and may also remain `null` when the
-source document is not in the manifest.
+For example:
 
-## Extraction Workflow
+```python
+from app.ingestion.normalizer import (
+    normalize_docling_output,
+    normalize_pymupdf_output,
+    normalize_unstructured_output,
+    write_jsonl,
+)
 
-1. `extract_document_metadata()` reads the CSV manifest.
-2. It first matches the supplied source path. If that does not match, it uses
-   the filename only when exactly one manifest row has that name.
-3. It returns the known document ID, course, filename, and source path. An
-   unmatched document does not receive invented metadata.
-4. `normalize_docling_output()` or `normalize_pymupdf_output()` processes the
-   parser's ordered `elements` list.
-5. Explicit headings containing a unit label update the current unit for
-   following elements. A paragraph or filename alone is not treated as proof
-   of a unit.
-6. Page lists with one value become a scalar. Multi-page lists remain lists.
-   A missing page remains `null`.
-7. `validate_metadata()` reports errors and warnings. `write_jsonl()` refuses
-   invalid records before creating the output file, but allows unknown values
-   with warnings.
+records = normalize_unstructured_output(
+    partitioned_elements, source_path, manifest_path
+)
+write_jsonl(records, output_path)
+```
 
-## Parser Inputs
+The parser output's non-empty `parser` value is retained. Otherwise the adapter
+name is used (`docling`, `pymupdf`, or `unstructured`). All three functions
+produce the same record fields, so the ingestion pipeline can select a
+normalizer by parser without converting parser elements itself. No
+`ingestion_pipeline.py` exists on this branch yet; the pipeline owner should
+pass the correct manifest path and source path to these functions and send the
+returned records to `write_jsonl()`.
 
-The Docling parser returns `document_name` and `elements`. Elements contain
-`type`, text or table data, and `page_number` as a list when page provenance is
-available.
+## Unit-heading detection
 
-The PyMuPDF fallback returns the same core shape and includes
-`parser: "pymupdf"`. Its page numbers are 1-based lists. It represents text
-as `Paragraph`, so it generally cannot identify heading levels or units.
+Only explicitly typed heading elements can establish or change unit context.
+Recognized types include `Heading`, Docling `section_header`, Unstructured
+`Title`, and elements explicitly marked with `is_heading: true`. Heading text
+must begin with a supported label, such as `Unit 1`, `UNIT-I`,
+`Unit I – Introduction`, `Chapter 1`, or `Module 1`. Arabic and Roman numeral
+labels are retained (`Unit 1`, `Unit I`).
 
-There is no Unstructured parser output checked into this repository yet. An
-Unstructured adapter and its test must wait until the actual output contract is
-provided; this module does not claim support for an assumed format.
+A heading updates the context for subsequent elements until another supported
+heading appears. Ordinary `Paragraph`, `Text`, or `NarrativeText` content is
+never scanned for unit mentions. If no typed heading establishes a value,
+`unit` remains `null`. The current PyMuPDF parser does not identify headings
+and emits paragraphs, so those paragraphs do not establish unit context.
 
-## Sample JSONL
+## Table preservation
 
-`parsed_chunks.jsonl` contains three records generated by running the existing
-PyMuPDF fallback on `documents/notes/Unit 3 IoT.pdf` and normalizing the output.
-The `D004`, `IoT`, filename, and path values come from the manifest. The text
-and page values come from the parser. The parser reports the heading-like text
-as paragraphs, so `unit` correctly remains `null` rather than being inferred.
+Tables are serialized in `content` as compact JSON with a stable `columns` and
+`rows` shape. Structured rows/cells are used even if the table's `text` is
+empty. HTML tables are read from element HTML or Unstructured
+`metadata.text_as_html`; header cells become `columns` and data rows become
+`rows`. Parser-specific table objects, `table_data`, `rows`, `cells`, and
+`columns` are also accepted.
 
-Each JSONL line is a separate JSON object. The sample contains parsed elements;
-it is not a claim that chunking has been implemented in M2.3.
+When a table has no readable text or cells, it is retained as:
 
-## Validation and Errors
+```json
+{"columns":[],"rows":[]}
+```
 
-- Missing `course`, `unit`, or `page` values generate warnings and stay `null`.
-- Pages must be positive integers, or a list of positive integers.
-- Missing required record keys, blank content, invalid pages, or a missing
-  document name are errors.
-- A JSONL write validates all records before writing, preventing a partial file
-  when any record is invalid.
-- An ambiguous filename in the manifest raises an error rather than selecting
-  an arbitrary document.
+Plain table text that cannot be parsed into cells remains available as a `text`
+member in the table JSON rather than being discarded.
 
-## Testing Results
+## Normalized JSON examples
 
-The focused command `py -3 -m pytest tests/M2/test_metadata.py -q` passed with
-10 tests. Coverage includes Docling and PyMuPDF shapes, valid and missing
-metadata, page validation, empty content, missing document names, tables, and
-JSONL output.
+An Unstructured title followed by narrative text:
 
-The wider M2 test run could not collect all test modules in the active
-environment because `docling` and `pypdf` were not installed there. The test
-environment also initially lacked `pymupdf`; it was installed locally to
-generate the checked-in sample. Unstructured normalization remains untested
-until a representative output is supplied.
+```json
+{"document_id":"D001","course":"Java","unit":"Unit I","document":"JAVA NOTES.pdf","page":2,"content":"Unit I – Introduction","element_type":"Title","parser_name":"unstructured","source_path":"documents/notes/JAVA NOTES.pdf"}
+{"document_id":"D001","course":"Java","unit":"Unit I","document":"JAVA NOTES.pdf","page":2,"content":"Core concepts are introduced here.","element_type":"NarrativeText","parser_name":"unstructured","source_path":"documents/notes/JAVA NOTES.pdf"}
+```
 
-## Limitations
+Unknown nullable metadata and a structured table:
 
-- The pipeline orchestrator has not yet been changed to call these functions.
-- Unstructured output is not supported until its real structure is shared.
-- PyMuPDF labels extracted text as paragraphs, so unit headings may not be
-  recognized even when a heading-looking phrase appears in the text.
-- Records describe parser elements. A later chunking stage may need to decide
-  how to split long content while retaining the same metadata.
-- The sample is a small example from one PDF, not a complete ingestion run.
+```json
+{"document_id":null,"course":null,"unit":null,"document":"lecture.html","page":null,"content":"{\"columns\":[\"Topic\",\"Value\"],\"rows\":[[\"Java\",\"17\"]]}","element_type":"Table","parser_name":"unstructured","source_path":"lecture.html"}
+```
+
+Table `content` is a string containing JSON, so the outer record remains a
+consistent JSONL object regardless of parser.
+
+## Manifest validation
+
+`validate_documents(manifest_path)` returns a list of human-readable errors.
+It checks for a missing manifest, mandatory columns, duplicate column names,
+empty required values, duplicate document IDs and paths, duplicate filenames
+that make filename fallback ambiguous, invalid filenames, filename/source-path
+mismatches, unsupported extensions, `file_type` mismatches, malformed rows,
+and unreadable source documents. Messages identify the row and relevant
+column/document ID wherever applicable.
+
+`load_manifest()` raises a clear `FileNotFoundError` for a missing manifest and
+a `ValueError` for a missing header/required lookup columns or duplicate
+column names. Metadata lookup prefers an exact source-path match. Filename
+fallback is allowed only for a unique filename; ambiguous matches raise
+`ValueError` instead of silently choosing a record.
+
+## Validation and error handling
+
+- Missing required record keys, blank `document`/`content`, invalid pages, or
+  missing parser/source trace values are errors from `validate_metadata()`.
+- `course`, `unit`, `page`, and `document_id` may be `null`; unknown values are
+  reported as warnings and remain `null`.
+- Pages must be positive integers or lists of positive integers.
+- `write_jsonl()` validates every record before opening the destination. It
+  raises `MetadataValidationError` with record-numbered errors rather than
+  writing a partial JSONL file.
+- Invalid parser structures and invalid page values raise `ValueError`; the
+  caller should log/report the source document and parser instead of treating
+  the failure as an empty successful result.
+- Manifest validation does not choose between duplicate IDs or ambiguous
+  filenames.
+
+## Integration handoff
+
+For the ingestion pipeline owner (Bavadeep), call exactly one normalizer after
+the selected parser:
+
+```python
+if parser_name == "docling":
+    records = normalize_docling_output(parsed_output, source_path, manifest_path)
+elif parser_name == "pymupdf":
+    records = normalize_pymupdf_output(parsed_output, source_path, manifest_path)
+elif parser_name == "unstructured":
+    records = normalize_unstructured_output(parsed_output, source_path, manifest_path)
+else:
+    raise ValueError("Unsupported parser: {}".format(parser_name))
+
+write_jsonl(records, jsonl_output_path)
+```
+
+The parser must provide the original ordered elements and should set its
+`parser` label. The pipeline must pass the document actually parsed (not only
+its basename) and the configured manifest path. Normalization preserves table
+data, parser labels, element types, page provenance, document identity, and
+source path; it does not call or duplicate parser logic.
