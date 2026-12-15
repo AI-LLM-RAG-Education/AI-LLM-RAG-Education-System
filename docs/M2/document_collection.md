@@ -39,7 +39,7 @@ The manifest contains the following fields:
 
 - `document_id`: Unique identifier for each document.
 - `filename`: Original document filename.
-- `course`: Course or subject associated with the document.
+- `course`: Required, non-empty course or subject associated with the document.
 - `document_type`: Category of the document.
 - `source_path`: Relative path to the document.
 - `file_type`: Document format, such as PDF, DOCX, PPTX, or HTML.
@@ -63,31 +63,32 @@ The validator is implemented in:
 It checks:
 
 1. Whether the manifest exists.
-2. Whether all required manifest columns are present.
-3. Whether required metadata fields are populated.
-4. Whether document IDs are duplicated.
-5. Whether document entries are duplicated.
+2. Whether required columns exist after trimming and case normalization.
+3. Whether normalized column names are duplicated.
+4. Whether required metadata fields, including `course`, are populated.
+5. Whether document IDs or resolved source paths are duplicated.
 6. Whether document files exist.
 7. Whether file extensions are supported.
-8. Whether files are empty or unreadable.
-9. Whether PDF and Office documents have valid structures where possible.
+8. Whether filenames match their source paths.
+9. Whether files are empty or unreadable.
+10. Whether PDF and Office documents have valid structures where possible.
+
+Different documents may share a filename when their full source paths differ.
+An exact source-path match is used for metadata lookup; filename-only lookup
+fails with an ambiguity error when more than one document has that filename.
 
 ## 7. Testing
 
 Automated tests are implemented in:
 
-`tests/M2/test_document_validator.py`
+`tests/M2/test_document_validator.py`,
+`tests/M2/test_manifest_validation.py`,
+`tests/M2/test_metadata.py`, and
+`tests/M2/test_normalizer.py`.
 
-The following six test cases passed:
-
-- Valid PDF document.
-- Missing PDF document.
-- Empty document.
-- Unsupported file extension.
-- Missing course metadata.
-- Duplicate document entry.
-
-**Test result:** 6 passed.
+They cover manifest headers and references, document and course validation,
+page-number normalization, parser output normalization, unit-heading context,
+table preservation/rejection, and JSONL validation.
 
 ## 8. Collection Validation Result
 

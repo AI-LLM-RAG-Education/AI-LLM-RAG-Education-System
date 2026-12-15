@@ -1,9 +1,13 @@
 
 import csv
+import os
 import zipfile
 from pathlib import Path
+from typing import List, Optional, Union
 
 from pypdf import PdfReader
+
+from app.ingestion.metadata_extractor import normalize_manifest_headers
 
 SUPPORTED_EXTENSIONS = {
     ".pdf", ".docx", ".pptx", ".html", ".htm", ".md"
@@ -19,7 +23,7 @@ REQUIRED_FIELDS = {
 }
 
 
-def validate_file(path):
+def validate_file(path: Path) -> Optional[str]:
     """Check whether a document is readable and structurally valid."""
 
     extension = path.suffix.lower()
@@ -74,7 +78,7 @@ def validate_file(path):
     return None
 
 
-def validate_documents(manifest_path):
+def validate_documents(manifest_path: Union[str, Path]) -> List[str]:
     """Validate manifest metadata and all referenced documents."""
 
     manifest_path = Path(manifest_path)
@@ -100,25 +104,56 @@ def validate_documents(manifest_path):
             if not reader.fieldnames:
                 return ["Manifest is empty or has no header"]
 
-            missing_columns = REQUIRED_FIELDS - set(reader.fieldnames)
+            normalized_headers, duplicate_columns, blank_columns = (
+                normalize_manifest_headers(reader.fieldnames)
+            )
+            if duplicate_columns:
+                errors.extend(
+                    "Duplicate manifest column name after normalization: {}".format(
+                        name
+                    )
+                    for name in duplicate_columns
+                )
+
+            if blank_columns:
+                errors.append(
+                    "Manifest has empty column name(s) at position(s): {}".format(
+                        ", ".join(str(position) for position in blank_columns)
+                    )
+                )
+
+            if duplicate_columns or blank_columns:
+                return errors
+
+            reader.fieldnames = normalized_headers
+            missing_columns = REQUIRED_FIELDS - set(normalized_headers)
 
             if missing_columns:
-                return [
+                errors.append(
                     "Missing manifest columns: "
                     + ", ".join(sorted(missing_columns))
-                ]
+                )
+                return errors
 
             for row_number, row in enumerate(reader, start=2):
+                if None in row:
+                    errors.append(
+                        f"Row {row_number}: invalid document record; "
+                        "extra values have no column name"
+                    )
 
                 # Check required metadata
                 for field in REQUIRED_FIELDS:
                     if not (row.get(field) or "").strip():
                         errors.append(
-                            f"Row {row_number}: missing {field}"
+                            f"Row {row_number}: missing {field} "
+                            f"(required column {field} is empty)"
                         )
 
                 document_id = (row.get("document_id") or "").strip()
+                filename = (row.get("filename") or "").strip()
                 source_path = (row.get("source_path") or "").strip()
+                file_type = (row.get("file_type") or "").strip().upper()
 
                 # Check duplicate IDs
                 if document_id:
@@ -129,20 +164,34 @@ def validate_documents(manifest_path):
                         )
                     seen_ids.add(document_id)
 
-                # Check duplicate document paths
-                if source_path:
-                    normalized_path = source_path.casefold()
+                if filename:
+                    if (
+                        filename in {".", ".."}
+                        or Path(filename).name != filename
+                        or "/" in filename
+                        or "\\" in filename
+                        or any(character in filename for character in '<>:"|?*')
+                        or any(ord(character) < 32 for character in filename)
+                    ):
+                        errors.append(
+                            f"Row {row_number}, column filename: invalid document "
+                            f"filename {filename!r}"
+                        )
 
+                # Check extension
+                if source_path:
+                    path = Path(source_path)
+                    if not path.is_absolute():
+                        path = project_root / path
+                    path = path.resolve()
+
+                    normalized_path = os.path.normcase(str(path))
                     if normalized_path in seen_paths:
                         errors.append(
                             f"Row {row_number}: duplicate document entry "
                             f"{source_path}"
                         )
                     seen_paths.add(normalized_path)
-
-                # Check extension
-                if source_path:
-                    path = Path(source_path)
 
                     if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
                         errors.append(
@@ -151,9 +200,21 @@ def validate_documents(manifest_path):
                         )
                         continue
 
-                    # Resolve relative paths from project root
-                    if not path.is_absolute():
-                        path = project_root / path
+                    if filename and path.name.casefold() != filename.casefold():
+                        errors.append(
+                            f"Row {row_number}, column filename: {filename!r} does "
+                            f"not match source_path filename {path.name!r}"
+                        )
+
+                    extension_type = (
+                        "HTML" if path.suffix.lower() in {".html", ".htm"}
+                        else path.suffix.lstrip(".").upper()
+                    )
+                    if file_type and file_type != extension_type:
+                        errors.append(
+                            f"Row {row_number}, column file_type: {file_type!r} "
+                            f"does not match source_path extension {path.suffix!r}"
+                        )
 
                     file_error = validate_file(path)
 
