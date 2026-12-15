@@ -3,7 +3,7 @@
 import json
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from app.ingestion.metadata_extractor import (
     DEFAULT_MANIFEST_PATH,
@@ -373,14 +373,14 @@ def normalize_pymupdf_output(
 
 def normalize_unstructured_output(
     parsed_output: Union[Mapping[str, Any], Sequence[Any]],
-    source_path: Union[str, Path],
+    source_path: Union[str, Path, Sequence[Union[str, Path]]],
     manifest_path: Union[str, Path] = DEFAULT_MANIFEST_PATH,
 ) -> List[NormalizedRecord]:
     """Normalize Unstructured element dictionaries or element objects.
 
     Accepts either ``{"elements": [...]}`` or the element sequence returned by
-    Unstructured partition functions. Parser-specific extraction stays outside
-    this function; the input must already contain ordered elements.
+    Unstructured partition functions. Batch document mappings and nested
+    per-document element sequences are also accepted.
     """
     if isinstance(parsed_output, Mapping):
         raw_elements = parsed_output.get("elements")
@@ -395,6 +395,78 @@ def normalize_unstructured_output(
 
     if not isinstance(raw_elements, (list, tuple)):
         raise ValueError("Unstructured output must contain an elements list")
+
+    document_batch: Optional[List[Tuple[Sequence[Any], Dict[str, Any]]]] = None
+    if raw_elements and all(
+        isinstance(document, Mapping)
+        and isinstance(document.get("elements"), (list, tuple))
+        for document in raw_elements
+    ):
+        document_batch = [
+            (document["elements"], dict(document))
+            for document in raw_elements
+        ]
+    elif raw_elements and all(
+        isinstance(document_elements, (list, tuple))
+        for document_elements in raw_elements
+    ):
+        document_batch = [
+            (
+                document_elements,
+                {
+                    "document_name": _unstructured_batch_document_name(
+                        document_elements
+                    ),
+                    "parser": (
+                        parser_output.get("parser")
+                        if parser_output
+                        else None
+                    ),
+                },
+            )
+            for document_elements in raw_elements
+        ]
+
+    if document_batch is not None:
+        for index, (document_elements, document) in enumerate(document_batch):
+            if not document_elements:
+                document_name = document.get("document_name")
+                document_label = (
+                    repr(document_name)
+                    if isinstance(document_name, str) and document_name.strip()
+                    else "at index {}".format(index)
+                )
+                raise ValueError(
+                    "Unstructured batch document {} contains no elements".format(
+                        document_label
+                    )
+                )
+
+        batch_sources = _unstructured_batch_source_paths(
+            source_path,
+            [
+                document.get("document_name")
+                for _, document in document_batch
+            ],
+        )
+        records: List[NormalizedRecord] = []
+        for (document_elements, document), document_source in zip(
+            document_batch, batch_sources
+        ):
+            document["elements"] = list(document_elements)
+            records.extend(
+                normalize_unstructured_output(
+                    document, document_source, manifest_path
+                )
+            )
+        return records
+
+    if isinstance(source_path, Sequence) and not isinstance(
+        source_path, (str, bytes)
+    ):
+        raise ValueError(
+            "A source path sequence is only valid for a multi-document batch"
+        )
 
     normalized_elements: List[Dict[str, Any]] = []
     document_name = parser_output.get("document_name")
@@ -451,6 +523,63 @@ def normalize_unstructured_output(
         parser_output["parser"] = "unstructured"
     return _normalize_elements(
         parser_output, source_path, "unstructured", manifest_path
+    )
+
+
+def _unstructured_batch_document_name(elements: Sequence[Any]) -> Optional[str]:
+    """Find a document filename in a batch's first available element metadata."""
+    for element in elements:
+        mapping = _object_mapping(element)
+        metadata = _metadata(mapping)
+        candidate = (
+            metadata.get("filename")
+            or metadata.get("file_name")
+            or mapping.get("filename")
+            or mapping.get("file_name")
+        )
+        if isinstance(candidate, str) and candidate.strip():
+            return candidate.strip()
+    return None
+
+
+def _unstructured_batch_source_paths(
+    source_path: Union[str, Path, Sequence[Union[str, Path]]],
+    document_names: Sequence[Optional[str]],
+) -> List[Path]:
+    """Resolve source paths for batch documents without guessing ambiguous paths."""
+    if isinstance(source_path, (str, Path)):
+        base_path = Path(source_path)
+        if base_path.is_dir():
+            if any(not name for name in document_names):
+                raise ValueError(
+                    "Each batch document must provide a filename when source_path "
+                    "is a directory"
+                )
+            return [
+                Path(name) if Path(name).is_absolute() else base_path / name
+                for name in document_names
+                if name is not None
+            ]
+        if len(document_names) == 1:
+            return [base_path]
+        raise ValueError(
+            "A multi-document batch requires a source directory or one source "
+            "path per document"
+        )
+
+    if isinstance(source_path, Sequence) and not isinstance(
+        source_path, (str, bytes)
+    ):
+        if len(source_path) != len(document_names):
+            raise ValueError(
+                "The source path count must match the batch document count"
+            )
+        if any(not isinstance(path, (str, Path)) for path in source_path):
+            raise ValueError("Each batch source path must be text or a Path")
+        return [Path(path) for path in source_path]
+
+    raise ValueError(
+        "Batch source_path must be a directory or one source path per document"
     )
 
 

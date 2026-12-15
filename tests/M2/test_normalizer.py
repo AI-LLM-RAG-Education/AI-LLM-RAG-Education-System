@@ -256,3 +256,111 @@ def test_unstructured_element_objects_and_filename_metadata_are_supported(
     assert record["document"] == "JAVA NOTES.pdf"
     assert record["page"] == 4
     assert record["unit"] == "Module 2"
+
+
+def test_unstructured_document_batch_keeps_documents_and_units_separate(
+    manifest_path,
+):
+    manifest, source = manifest_path
+
+    records = normalize_unstructured_output(
+        [
+            {
+                "document_name": "first.pdf",
+                "parser": "unstructured",
+                "elements": [
+                    {"type": "Title", "text": "Unit 1"},
+                    {"type": "NarrativeText", "text": "First document"},
+                ],
+            },
+            {
+                "document_name": "second.pdf",
+                "parser": "unstructured",
+                "elements": [
+                    {"type": "NarrativeText", "text": "Second document"}
+                ],
+            },
+        ],
+        source.parent,
+        manifest,
+    )
+
+    assert [record["document"] for record in records] == [
+        "first.pdf",
+        "first.pdf",
+        "second.pdf",
+    ]
+    assert [record["content"] for record in records] == [
+        "Unit 1",
+        "First document",
+        "Second document",
+    ]
+    assert [record["unit"] for record in records] == ["Unit 1", "Unit 1", None]
+    assert [record["source_path"] for record in records] == [
+        str(source.parent / "first.pdf"),
+        str(source.parent / "first.pdf"),
+        str(source.parent / "second.pdf"),
+    ]
+
+
+def test_unstructured_nested_batch_uses_element_filenames(manifest_path):
+    manifest, source = manifest_path
+
+    records = normalize_unstructured_output(
+        [
+            [
+                {
+                    "type": "Title",
+                    "text": "Unit 2",
+                    "metadata": {"filename": "first.pdf"},
+                },
+                {
+                    "type": "NarrativeText",
+                    "text": "First document",
+                    "metadata": {"filename": "first.pdf"},
+                },
+            ],
+            [
+                {
+                    "type": "NarrativeText",
+                    "text": "Second document",
+                    "metadata": {"filename": "second.pdf"},
+                }
+            ],
+        ],
+        source.parent,
+        manifest,
+    )
+
+    assert [record["document"] for record in records] == [
+        "first.pdf",
+        "first.pdf",
+        "second.pdf",
+    ]
+    assert [record["unit"] for record in records] == ["Unit 2", "Unit 2", None]
+    assert [record["source_path"] for record in records] == [
+        str(source.parent / "first.pdf"),
+        str(source.parent / "first.pdf"),
+        str(source.parent / "second.pdf"),
+    ]
+
+
+def test_unstructured_document_batch_reports_empty_document_identity(
+    manifest_path,
+):
+    manifest, source = manifest_path
+
+    with pytest.raises(
+        ValueError,
+        match="Unstructured batch document 'empty.pdf' contains no elements",
+    ):
+        normalize_unstructured_output(
+            [
+                {
+                    "document_name": "empty.pdf",
+                    "elements": [],
+                }
+            ],
+            source.parent,
+            manifest,
+        )

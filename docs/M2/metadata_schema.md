@@ -66,12 +66,20 @@ strings. Docling section headers are emitted as `Heading` elements with their
 text, page provenance, and `docling_level`.
 
 Unstructured accepts either `{"elements": [...]}` or the ordered element
-sequence returned by a partition function. Element mappings and element
-objects with `to_dict()` (or ordinary type/text/metadata attributes) are
-accepted. The Unstructured category is kept in `element_type`; `Title` acts as
-a heading, `NarrativeText` and `Text` remain text elements, `ListItem` remains
-a list item, and `Table` remains a table. Page and filename information is read
-from the element's `metadata` when available (`page_number`, `filename`,
+sequence returned by a partition function. Batch results are accepted as a
+sequence of per-document mappings (each containing `document_name` and
+`elements`) or as nested per-document element sequences. For a batch, pass the
+directory containing the source documents or one source path per document.
+Nested element batches use each group's filename metadata to resolve source
+paths when a directory is supplied. Every batch document must contain at least
+one element; an empty document raises `ValueError` with its document name
+instead of being silently omitted or receiving fabricated content. Element
+mappings and element objects with `to_dict()` (or ordinary type/text/metadata
+attributes) are accepted. The Unstructured category is kept in `element_type`;
+`Title` acts as a heading,
+`NarrativeText` and `Text` remain text elements, `ListItem` remains a list
+item, and `Table` remains a table. Page and filename information is read from
+the element's `metadata` when available (`page_number`, `filename`,
 `file_name`, or `text_as_html`).
 
 For example:
