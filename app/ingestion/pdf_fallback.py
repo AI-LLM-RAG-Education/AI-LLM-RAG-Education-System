@@ -20,6 +20,7 @@ The output follows the same structure as docling_parser.parse_document():
 """
 
 import logging
+from statistics import median
 from pathlib import Path
 
 import pymupdf
@@ -89,6 +90,59 @@ def extract_tables(page):
         ]
         if not grid:
             continue
+
+        if all(len(row) == len(grid[0]) for row in grid):
+            column_widths = []
+            table_rows = getattr(table, "rows", [])
+
+            for column_index in range(len(grid[0])):
+                widths = []
+                for row in table_rows:
+                    cells = getattr(row, "cells", [])
+                    if column_index >= len(cells):
+                        continue
+
+                    cell = cells[column_index]
+                    if cell is None:
+                        continue
+
+                    try:
+                        width = float(cell[2]) - float(cell[0])
+                    except (TypeError, ValueError, IndexError):
+                        continue
+
+                    if width > 0:
+                        widths.append(width)
+
+                column_widths.append(median(widths) if widths else None)
+
+            populated_widths = [
+                width
+                for column_index, width in enumerate(column_widths)
+                if width is not None
+                and any(row[column_index] for row in grid)
+            ]
+
+            if populated_widths:
+                typical_width = median(populated_widths)
+                narrow_empty_columns = {
+                    column_index
+                    for column_index, width in enumerate(column_widths)
+                    if width is not None
+                    and width < typical_width * 0.1
+                    and all(not row[column_index] for row in grid)
+                }
+
+                if narrow_empty_columns:
+                    grid = [
+                        [
+                            value
+                            for column_index, value in enumerate(row)
+                            if column_index not in narrow_empty_columns
+                        ]
+                        for row in grid
+                    ]
+
         tables.append(
             {
                 "columns": grid[0],
