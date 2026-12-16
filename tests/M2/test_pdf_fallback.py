@@ -1,4 +1,5 @@
 import shutil
+from types import SimpleNamespace
 from pathlib import Path
 
 import pymupdf
@@ -7,6 +8,7 @@ import pytest
 from app.ingestion.pdf_fallback import (
     PDFFallbackError,
     detect_empty_pages,
+    extract_tables,
     parse_pdf_fallback,
 )
 
@@ -127,6 +129,72 @@ def test_table_extracted(tmp_path):
     assert tables[0]["page_number"] == [1]
     assert tables[0]["columns"] == ["R0C0", "R0C1", "R0C2"]
     assert tables[0]["rows"][0] == ["R1C0", "R1C1", "R1C2"]
+
+
+def make_table_page(grid, column_widths):
+    rows = []
+    for row_index, _ in enumerate(grid):
+        y0 = row_index * 10
+        x0 = 0
+        cells = []
+        for width in column_widths:
+            cells.append((x0, y0, x0 + width, y0 + 10))
+            x0 += width
+        rows.append(SimpleNamespace(cells=cells))
+
+    table = SimpleNamespace(
+        bbox=(0, 0, sum(column_widths), len(grid) * 10),
+        rows=rows,
+        extract=lambda: grid,
+    )
+    return SimpleNamespace(
+        number=0,
+        find_tables=lambda: SimpleNamespace(tables=[table]),
+    )
+
+
+def test_extract_tables_removes_narrow_empty_columns():
+    grid = [
+        ["R0C0", "", "R0C1", "", "R0C2"],
+        ["R1C0", "", "R1C1", "", "R1C2"],
+        ["R2C0", "", "R2C1", "", "R2C2"],
+    ]
+    page = make_table_page(grid, [100, 2, 100, 2, 100])
+
+    tables = extract_tables(page)
+
+    assert tables[0]["columns"] == ["R0C0", "R0C1", "R0C2"]
+    assert tables[0]["rows"] == [
+        ["R1C0", "R1C1", "R1C2"],
+        ["R2C0", "R2C1", "R2C2"],
+    ]
+    assert tables[0]["bbox"] == pymupdf.Rect(0, 0, 304, 30)
+
+
+def test_extract_tables_preserves_normal_width_empty_column():
+    grid = [
+        ["R0C0", "", "R0C2"],
+        ["R1C0", "", "R1C2"],
+    ]
+    page = make_table_page(grid, [100, 100, 100])
+
+    tables = extract_tables(page)
+
+    assert tables[0]["columns"] == ["R0C0", "", "R0C2"]
+    assert tables[0]["rows"] == [["R1C0", "", "R1C2"]]
+
+
+def test_extract_tables_preserves_narrow_column_with_content():
+    grid = [
+        ["R0C0", "X", "R0C2"],
+        ["R1C0", "", "R1C2"],
+    ]
+    page = make_table_page(grid, [100, 2, 100])
+
+    tables = extract_tables(page)
+
+    assert tables[0]["columns"] == ["R0C0", "X", "R0C2"]
+    assert tables[0]["rows"] == [["R1C0", "", "R1C2"]]
 
 
 # ---------- OCR (scanned PDF) ----------
